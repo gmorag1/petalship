@@ -1,0 +1,51 @@
+{
+  // Opens Petalship in GitHub Codespaces: a free cloud computer that runs in your browser.
+  // Nothing to install. Click the big link on the welcome screen to open the builder.
+  "name": "Petalship",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // Sign-ins and your apps live under /workspaces, which GitHub keeps even when the codespace is rebuilt.
+  "containerEnv": {
+    "BUILDER_DATA_DIR": "/workspaces/.builder-home/data",
+    "CLAUDE_CONFIG_DIR": "/workspaces/.builder-home/claude",
+    "GH_CONFIG_DIR": "/workspaces/.builder-home/gh"
+  },
+  // Once, when the codespace is made: Claude Code, the builder's packages, and Chrome for videos.
+  "onCreateCommand": "bash .devcontainer/setup.sh",
+  // Each time the codespace's screen opens: start the builder (if needed) and show its link and
+  // activity in a terminal named Petalship. Starting it here, once the screen is open, is what
+  // lets the builder's tab open by itself. No editor prompts: this is not a workspace task.
+  "postAttachCommand": { "Petalship": "bash .devcontainer/attach.sh" },
+  "forwardPorts": [4000, 4001, 4002],
+  "portsAttributes": {
+    "4000": { "label": "Petalship", "onAutoForward": "openBrowserOnce" },
+    "4001": { "label": "App preview", "onAutoForward": "silent" },
+    "4002": { "label": "Share link", "onAutoForward": "silent" }
+  },
+  // The apps you build run on other ports: no "your application is available" pop-ups for those.
+  "otherPortsAttributes": { "onAutoForward": "silent" },
+  "customizations": {
+    "codespaces": { "openFiles": [".devcontainer/WELCOME.md"] },
+    // Keep this screen calm: the welcome note shows as a formatted page, with no code-editor extras.
+    "vscode": { "settings": {
+      "workbench.startupEditor": "none",
+      "workbench.editorAssociations": { "**/WELCOME.md": "vscode.markdown.preview.editor" },
+      "workbench.tips.enabled": false,
+      "editor.minimap.enabled": false,
+      "breadcrumbs.enabled": false,
+      // Show only the welcome note: no terminal, side icons, status bar or editor menus.
+      // (Petalship still runs in a hidden terminal, which keeps the codespace awake.)
+      "terminal.integrated.hideOnStartup": "always",
+      "workbench.activityBar.location": "hidden",
+      "workbench.statusBar.visible": false,
+      "workbench.layoutControl.enabled": false,
+      "window.commandCenter": false,
+      "workbench.editor.showTabs": "none",
+      "workbench.secondarySideBar.defaultVisibility": "hidden",
+      "chat.disableAIFeatures": true
+    } }
+  }
+}

@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// look-at-page /some-page
+// Asks Petalship for pictures of a page of the running app: on a computer (1440 x 900) and on a
+// phone (390 x 844), the first screen and the whole page. Claude Code runs this to check its own
+// design, then reads the pictures. They are never saved as part of the app or published.
+const [page = '/'] = process.argv.slice(2);
+const url = process.env.BUILDER_URL;
+const token = process.env.BUILDER_TOKEN;
+if (!url || !token) {
+  console.error('look-at-page only works inside Petalship.');
+  process.exit(1);
+}
+try {
+  const res = await fetch(`${url}/api/look`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Builder-Token': token },
+    body: JSON.stringify({ path: page }),
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok || !out.ok) {
+    console.error(`No pictures: ${out.error || `Petalship answered ${res.status}`}`);
+    process.exit(1);
+  }
+  console.log(`Pictures of ${out.page}. Read each one and check the design:`);
+  for (const f of out.files) console.log(`- ${f}`);
+  console.log('desktop = first screen on a computer, desktop-full = the whole page; phone and phone-full the same on a phone.');
+} catch (err) {
+  console.error(`No pictures: could not reach Petalship (${err.message}).`);
+  process.exit(1);
+}

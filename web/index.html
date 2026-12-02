@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Petalship</title>
+  <link rel="stylesheet" href="/styles.css">
+  <!-- Opening Petalship shows Home at once, before anything else paints, unless this tab was already in the builder. -->
+  <script>try { if (sessionStorage.getItem('ps.view') !== 'builder') document.documentElement.classList.add('start-home'); } catch { document.documentElement.classList.add('start-home'); }</script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='s'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23FF1F7A'/%3E%3Cstop%20offset='1'%20stop-color='%23FF1F7A'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='w'%20x1='0'%20y1='0'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%2314A39C'/%3E%3Cstop%20offset='1'%20stop-color='%2314A39C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='none'%20stroke='url(%23w)'%20stroke-width='3.6'%20stroke-linecap='round'%20d='M4%2058c4-3.5%208-3.5%2012%200s8%203.5%2012%200%208-3.5%2012%200%208%203.5%2012%200%208-3.5%208-1'/%3E%3Crect%20x='30'%20y='5'%20width='2.6'%20height='40'%20rx='1.3'%20fill='%2317171C'/%3E%3Cpath%20fill='%230E7C78'%20d='M28.6%2042C17%2038%2015.6%2026%2027.6%2017.5c.4%209%20.6%2016.5%201%2024.5z'/%3E%3Cpath%20fill='url(%23s)'%20d='M34%2042.5C52.5%2036%2055%2017.5%2034.6%204.5%2031.8%2017.5%2031.8%2030.5%2034%2042.5z'/%3E%3Cpath%20fill='%2317171C'%20d='M9%2045h46l-6.5%208.5h-33z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/vendor/xterm.css">
+  <script src="/vendor/xterm.js" defer></script>
+  <script src="/vendor/addon-fit.js" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <button class="home-btn" id="homeBtn" type="button" aria-label="Home: all your apps" data-tip="Home: all your apps">
+      <svg class="ps-logo" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="bar-sail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF1F7A"/><stop offset="1" stop-color="#FF1F7A"/></linearGradient>
+          <linearGradient id="bar-wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14A39C"/><stop offset="1" stop-color="#14A39C"/></linearGradient>
+          <clipPath id="bar-clip"><rect width="64" height="64"/></clipPath>
+        </defs>
+        <g clip-path="url(#bar-clip)"><path class="ps-wave" fill="none" stroke="url(#bar-wave)" stroke-width="3.2" stroke-linecap="round" d="M-16 57c4-3.5 8-3.5 12 0s8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0"/></g>
+        <g class="ps-boat">
+          <rect class="ps-hull" x="30" y="5" width="2.6" height="40" rx="1.3"/>
+          <path class="ps-jib" fill="#0E7C78" d="M28.6 42C17 38 15.6 26 27.6 17.5c.4 9 .6 16.5 1 24.5z"/>
+          <path class="ps-sail" fill="url(#bar-sail)" d="M34 42.5C52.5 36 55 17.5 34.6 4.5 31.8 17.5 31.8 30.5 34 42.5z"/>
+          <path class="ps-vein" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1" stroke-linecap="round" d="M35.2 8.5c2.6 11 2.6 22-.6 31"/>
+          <path class="ps-hull" stroke-linejoin="round" d="M9 45h46l-6.5 8.5h-33z"/>
+        </g>
+      </svg>
+      <strong class="brand-name">petalship</strong>
+      </button>
+      <button class="project-btn" id="projectBtn" type="button" aria-expanded="false" aria-controls="projects" data-tip="Switch to another app, or add one">
+        <span id="projectName">Project</span><span class="repo" id="repo"></span><span class="caret" aria-hidden="true">▾</span>
+      </button>
+      <span class="pill" id="status" role="status">Closed</span>
+      <div class="setup-wrap">
+        <button class="setup-pill" id="checklistBtn" type="button" aria-expanded="false" aria-controls="checklist" hidden><span class="setup-ring" id="checklistRing" aria-hidden="true"></span><span id="checklistBadge">Setup</span><span class="setup-next" id="checklistNext"></span></button>
+        <section class="checklist" id="checklist" aria-labelledby="checklistTitle" hidden>
+          <div class="checklist-head">
+            <strong id="checklistTitle">Get set up</strong>
+            <span class="checklist-count" id="checklistCount"></span>
+          </div>
+          <ol class="checklist-items" id="checklistItems"></ol>
+        </section>
+      </div>
+    </div>
+    <!-- Lovable-style toolbar: slim, icon buttons with a label that shows on hover or keyboard focus. -->
+    <nav class="tools" aria-label="App tools">
+      <div class="tool-group">
+        <button class="icon-btn" id="undoBtn" type="button" aria-label="Undo" data-tip="Undo the last change" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button class="icon-btn" id="historyBtn" type="button" aria-label="History" data-tip="History: every version of your app" aria-expanded="false" aria-controls="history"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
+        <button class="icon-btn" id="filesBtn" type="button" aria-label="Files" data-tip="Files: videos and pictures made for you" aria-expanded="false" aria-controls="files"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2.5h5.5A2.5 2.5 0 0 1 20 10v6.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/></svg></button>
+        <button class="icon-btn" id="freshBtn" type="button" aria-label="Start fresh" data-tip="Start fresh: throw away unpublished changes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4v4.5H9"/></svg></button>
+        <button class="icon-btn" id="appSettingsBtn" type="button" aria-label="This app's settings" data-tip="This app's settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+      <span class="tool-sep" aria-hidden="true"></span>
+      <div class="tool-group">
+        <button type="button" class="plan-meter" id="planMeter" aria-haspopup="dialog" aria-label="Your limits" data-tip="Your limits: Claude plan, codespace time and free plans"><span class="plan-bar" id="planBar" hidden><i id="planFill"></i></span><span id="planText">Limits</span></button>
+        <button type="button" class="icon-btn sec-btn" id="securityBtn" aria-haspopup="dialog" aria-label="Security check" data-tip="Security check: runs before every Publish and Go live" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 2.6v5.2c0 4.4-3 8.1-7 9.2-4-1.1-7-4.8-7-9.2V6.1z"/><path d="M9 12.2l2.1 2.1 4-4.3"/></svg><span class="sec-count" id="securityText">Security</span></button>
+        <button class="icon-btn" id="setupBtn" type="button" aria-label="Sign-ins" data-tip="Sign-ins: your Claude and GitHub accounts" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5a7 7 0 0 1 14 0"/></svg></button>
+        <button class="icon-btn feedback-btn" id="feedbackBtn" type="button" aria-label="Send feedback on Petalship" data-tip="Send feedback on Petalship"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5a2.5 2.5 0 0 1-2.5 2.5H9l-4.5 3.5V6.5A2.5 2.5 0 0 1 7 4h10.5A2.5 2.5 0 0 1 20 6.5z"/><path d="M12 13.3s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 1.8-3 3.6-3 3.6z"/></svg></button>
+      </div>
+    </nav>
+    <div class="actions">
+      <a class="icon-btn" id="prLink" target="_blank" rel="noopener" aria-label="Pull request" data-tip="Open the pull request on GitHub" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="18.5" r="2"/><path d="M6.5 7.5v9M17.5 16.5V10a3 3 0 0 0-3-3H11"/><path d="m13 5-2 2 2 2"/></svg></a>
+      <button class="icon-btn" id="domainBtn" type="button" aria-label="Web address" data-tip="Use your own web address, like myshop.com" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.3 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.3-3.5-8.5s1-5.9 3.5-8.5z"/></svg></button>
+      <button class="outline" id="shareBtn" type="button" data-tip="A link friends can open to try your app and leave comments">Share<span class="count" id="shareCount" hidden></span></button>
+      <button class="outline" id="publishBtn" type="button" data-tip="Send your changes to GitHub, without putting them live">Publish</button>
+      <button class="primary" id="goLiveBtn" type="button" data-tip="Publish and put the changes on the live site">Go live</button>
+    </div>
+  </header>
+
+  <main class="split">
+    <section class="chat">
+      <div class="float-head">
+        <span>Chat</span>
+        <button class="ghost small" id="expandBtn" type="button">Show chat</button>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="queue" id="queue" aria-label="Waiting to run" hidden></div>
+      <aside class="history" id="history" hidden>
+        <div class="history-head">
+          <strong>Version history</strong>
+          <button class="ghost small" id="historyClose" type="button">Close</button>
+        </div>
+        <p class="history-note">Every change is saved. Going back is saved too, so you can always undo it.</p>
+        <ol class="versions" id="versionList"></ol>
+      </aside>
+      <aside class="history projects" id="projects" hidden>
+        <div class="history-head">
+          <strong>Projects</strong>
+          <button class="ghost small" id="projectsClose" type="button">Close</button>
+        </div>
+        <p class="history-note">Pick the app to work on. Each one keeps its own chat, history and files.</p>
+        <ul class="versions project-list" id="projectList"></ul>
+        <section class="new-app" id="newApp">
+          <strong>Start a new app</strong>
+          <p class="history-note">It goes in a new private repo on your GitHub. Claude writes a one-page plan with you before building anything.</p>
+          <div class="starters" id="starters" role="list"></div>
+          <form class="add-project" id="newAppForm" hidden autocomplete="off">
+            <strong id="newAppTitle">Your own idea</strong>
+            <label>App name<input name="name" maxlength="60" placeholder="For example: Maya's Yoga" required></label>
+            <label id="ideaField">Your idea in a sentence<textarea name="idea" rows="2" maxlength="500" placeholder="For example: a site where my students book a spot in a class"></textarea></label>
+            <div class="questions" id="questions"></div>
+            <p class="add-error" id="newError" hidden></p>
+            <div class="plan-actions">
+              <button class="primary" id="newAppBtn" type="submit">Create and plan it</button>
+              <button class="ghost" id="newAppBack" type="button">Back</button>
+            </div>
+          </form>
+        </section>
+        <form class="add-project" id="addProject" autocomplete="off">
+          <strong>Or open an app you already have on GitHub</strong>
+          <label>GitHub link<input name="repo" placeholder="https://github.com/you/your-app" required></label>
+          <label>Name <small>optional</small><input name="name" placeholder="Found from the link"></label>
+          <label>Live site <small>optional</small><input name="liveUrl" placeholder="https://your-app.onrender.com"></label>
+          <details>
+            <summary>More settings</summary>
+            <label>Start command<input name="start" placeholder="npm start"></label>
+            <label>Port<input name="port" inputmode="numeric" placeholder="3000"></label>
+            <label>Live branch<input name="baseBranch" placeholder="Found from GitHub"></label>
+          </details>
+          <p class="add-error" id="addError" hidden></p>
+          <button class="primary" id="addProjectBtn" type="submit">Add and open</button>
+        </form>
+      </aside>
+      <aside class="history" id="files" hidden>
+        <div class="history-head">
+          <strong>Files</strong>
+          <button class="ghost small" id="filesClose" type="button">Close</button>
+        </div>
+        <p class="history-note">Everything the builder makes for you, like videos. Kept on your laptop, never published with the app.</p>
+        <ul class="versions file-list" id="fileList"></ul>
+        <p class="files-empty" id="filesEmpty">Nothing here yet. Ask for a video in Build, or press the red record button above the preview.</p>
+      </aside>
+      <div class="chat-resizer" id="chatResizer" role="separator" aria-orientation="vertical" aria-label="Chat width. Drag, or use the left and right arrow keys." tabindex="0" title="Drag to make the chat wider or narrower. Double-click to reset."></div>
+      <form class="composer" id="composer">
+        <div class="picked" id="picked" hidden>
+          <span class="picked-icon" aria-hidden="true">⌖</span><span id="pickedName"></span>
+          <button type="button" class="picked-clear" id="pickedClear" aria-label="Clear selection">×</button>
+        </div>
+        <div class="attachments" id="attachments" hidden></div>
+        <textarea id="input" rows="1" placeholder="Describe a change"></textarea>
+        <div class="composer-row">
+          <div class="mode-picker add-picker">
+            <button type="button" class="tool-btn icon-btn" id="addBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="addMenu" data-tip="Add sign-in, payments or a database" aria-label="Add"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            <ul class="mode-menu" id="addMenu" role="menu" aria-label="Add to your app" hidden>
+              <li role="menuitem" tabindex="-1" data-add="signin"><b>Sign-in</b><span>People sign up and sign in with email. Needs a database.</span></li>
+              <li role="menuitem" tabindex="-1" data-add="payments"><b>Payments</b><span>Stripe checkout in test mode, so no real money moves.</span></li>
+              <li role="menuitem" tabindex="-1" data-add="database"><b>Database</b><span>Your own free Supabase database, made for you.</span></li>
+            </ul>
+          </div>
+          <button type="button" class="tool-btn icon-btn" id="attachBtn" data-tip="Attach a picture, PDF or CSV (or drop it here)" aria-label="Attach"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5l-8.3 8.3a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg></button>
+          <input type="file" id="fileInput" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg,application/pdf,.pdf,.csv,text/csv,.tsv,.txt,.md,.json" multiple hidden>
+          <button type="button" class="tool-btn icon-btn" id="editBtn" aria-pressed="false" data-tip="Edit words and colours in the preview" aria-label="Edit text and colours"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>
+          <button type="button" class="tool-btn icon-btn" id="selectBtn" aria-pressed="false" data-tip="Point at something in the preview" aria-label="Select"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5l13 6.2-5.6 1.7-1.7 5.6L5 3.5z"/><path d="M13 13l5.5 5.5"/></svg></button>
+          <span class="mode-hint" id="modeHint"></span>
+          <div class="mode-picker mode-right">
+            <button type="button" class="mode-btn" id="modeBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="modeMenu" data-tip="Chat, Plan or Build (Option+P)">
+              <span class="mode-dot" aria-hidden="true"></span><span id="modeLabel">Build</span><span class="chev" aria-hidden="true">▾</span>
+            </button>
+            <ul class="mode-menu" id="modeMenu" role="listbox" aria-label="Mode" hidden>
+              <li role="option" tabindex="-1" data-mode="chat"><b>Chat</b><span>Ask questions about your app. Nothing changes.</span></li>
+              <li role="option" tabindex="-1" data-mode="plan"><b>Plan</b><span>Get a step-by-step plan to review before building.</span></li>
+              <li role="option" tabindex="-1" data-mode="build"><b>Build</b><span>Make the change and update the preview.</span></li>
+            </ul>
+          </div>
+          <button type="button" class="tool-btn icon-btn" id="micBtn" aria-pressed="false" hidden data-tip="Talk instead of typing. Chrome turns your voice into words on Google's servers." aria-label="Talk"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-mic" x="9" y="3" width="6" height="11" rx="3"/><path class="ic-mic" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><rect class="ic-stop" x="7" y="7" width="10" height="10" rx="2"/></svg></button>
+          <button class="send stop" id="stopBtn" type="button" aria-label="Stop" data-tip="Stop: keeps what it has finished" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect class="ic-stopsq" x="7" y="7" width="10" height="10" rx="2.2"/></svg></button>
+          <button class="send" id="sendBtn" type="submit" aria-label="Send" data-tip="Send"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-up" d="M12 19V5M6 11l6-6 6 6"/><rect class="ic-stopsq" x="7" y="7" width="10" height="10" rx="2.2"/></svg></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="preview">
+      <div class="preview-bar">
+        <button class="icon-btn" id="chatToggle" type="button" aria-label="Hide chat" data-tip="Hide chat" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></svg></button>
+        <span class="address" id="previewLabel">Preview</span>
+        <span class="devices" role="group" aria-label="Preview size" id="devices">
+          <button type="button" class="small" data-device="desktop" aria-pressed="true" aria-label="Desktop" data-tip="Desktop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg></button>
+          <button type="button" class="small" data-device="tablet" aria-pressed="false" aria-label="Tablet" data-tip="Tablet, 820 pixels wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M11 18h2"/></svg></button>
+          <button type="button" class="small" data-device="phone" aria-pressed="false" aria-label="Phone" data-tip="Phone, 390 pixels wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></button>
+        </span>
+        <span class="spacer"></span>
+        <span class="preview-tools">
+          <button class="icon-btn rec-btn" id="recordBtn" type="button" aria-label="Record a video" data-tip="Record a video while you click around" hidden><span class="rec-dot" aria-hidden="true"></span><span class="rec-label"></span></button>
+          <span class="tool-sep" aria-hidden="true"></span>
+          <button class="icon-btn" id="reloadBtn" type="button" aria-label="Reload" data-tip="Reload the preview"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg></button>
+          <a class="icon-btn" id="openTab" target="_blank" rel="noopener" aria-label="Open in new tab" data-tip="Open the app in a new tab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M17.5 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h4"/></svg></a>
+        </span>
+      </div>
+      <div class="frame-wrap" id="frameWrap">
+        <div class="compare" id="compare" hidden role="dialog" aria-label="Before and after">
+          <div class="compare-head">
+            <strong id="compareTitle">Before and after</strong>
+            <button type="button" class="ghost small" id="compareUndo">Undo this change</button>
+            <button type="button" class="primary small" id="compareKeep">Keep it</button>
+          </div>
+          <div class="compare-stage" id="compareStage">
+            <img id="compareAfter" alt="After the change">
+            <div class="compare-before" id="compareBeforeWrap"><img id="compareBefore" alt="Before the change"></div>
+            <span class="compare-tag" style="left:8px">Before</span>
+            <span class="compare-tag" style="right:8px">After</span>
+            <div class="compare-line" id="compareLine"></div>
+          </div>
+          <input type="range" class="compare-range" id="compareRange" min="0" max="100" value="50" aria-label="Drag to compare before and after">
+        </div>
+        <div class="problem" id="problem" role="alert" hidden>
+          <div class="problem-text"><strong id="problemTitle">This page hit a problem.</strong> <span id="problemPlain"></span>
+            <details><summary>Details</summary><code id="problemDetails"></code></details></div>
+          <button type="button" class="primary small" id="problemFix">Fix it</button>
+          <button type="button" class="ghost small icon" id="problemClose" title="Hide">×</button>
+        </div>
+        <div class="snag" id="snag" role="status" hidden>
+          <div class="snag-card">
+            <span class="snag-dot" aria-hidden="true"></span>
+            <strong id="snagTitle">Still putting this together</strong>
+            <p id="snagText">It shows here as soon as it works.</p>
+            <button type="button" class="primary" id="snagFix" hidden>Fix it</button>
+          </div>
+        </div>
+        <div class="pick-hint" id="pickHint" hidden>Click anything in the preview to select it. Press Esc to cancel.</div>
+        <iframe id="frame" title="Live preview"></iframe>
+        <div class="empty" id="previewConnect" hidden>
+          <p>One click to show your app here. GitHub checks it's you in a small window, which closes by itself.</p>
+          <button class="primary" id="previewConnectBtn">Show my app</button>
+        </div>
+        <div class="empty" id="empty">
+          <svg class="ps-logo ps-hero" width="96" height="96" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="empty-sail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF1F7A"/><stop offset="1" stop-color="#FF1F7A"/></linearGradient>
+          <linearGradient id="empty-wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14A39C"/><stop offset="1" stop-color="#14A39C"/></linearGradient>
+          <clipPath id="empty-clip"><rect width="64" height="64"/></clipPath>
+        </defs>
+        <g clip-path="url(#empty-clip)"><path class="ps-wave" fill="none" stroke="url(#empty-wave)" stroke-width="3.2" stroke-linecap="round" d="M-16 57c4-3.5 8-3.5 12 0s8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0"/></g>
+        <g class="ps-boat">
+          <rect class="ps-hull" x="30" y="5" width="2.6" height="40" rx="1.3"/>
+          <path class="ps-jib" fill="#0E7C78" d="M28.6 42C17 38 15.6 26 27.6 17.5c.4 9 .6 16.5 1 24.5z"/>
+          <path class="ps-sail" fill="url(#empty-sail)" d="M34 42.5C52.5 36 55 17.5 34.6 4.5 31.8 17.5 31.8 30.5 34 42.5z"/>
+          <path class="ps-vein" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1" stroke-linecap="round" d="M35.2 8.5c2.6 11 2.6 22-.6 31"/>
+          <path class="ps-hull" stroke-linejoin="round" d="M9 45h46l-6.5 8.5h-33z"/>
+        </g>
+      </svg>
+          <p class="empty-title">Your app will show up here.</p>
+          <button class="primary" id="openBtn">Open project</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Home: where Petalship opens. A big box to describe a new app (its hint types out ideas),
+       and your apps below. Picking one opens the builder. -->
+  <div class="home" id="home" hidden>
+    <header class="home-bar">
+      <a class="home-brand" href="#" id="homeBrand" aria-label="Petalship home">
+        <svg class="ps-logo home-logo" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <linearGradient id="home-sail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF1F7A"/><stop offset="1" stop-color="#FF1F7A"/></linearGradient>
+            <linearGradient id="home-wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14A39C"/><stop offset="1" stop-color="#14A39C"/></linearGradient>
+            <clipPath id="home-clip"><rect width="64" height="64"/></clipPath>
+          </defs>
+          <g clip-path="url(#home-clip)"><path class="ps-wave" fill="none" stroke="url(#home-wave)" stroke-width="3.2" stroke-linecap="round" d="M-16 57c4-3.5 8-3.5 12 0s8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0"/></g>
+          <g class="ps-boat">
+            <rect class="ps-hull" x="30" y="5" width="2.6" height="40" rx="1.3"/>
+            <path class="ps-jib" fill="#0E7C78" d="M28.6 42C17 38 15.6 26 27.6 17.5c.4 9 .6 16.5 1 24.5z"/>
+            <path class="ps-sail" fill="url(#home-sail)" d="M34 42.5C52.5 36 55 17.5 34.6 4.5 31.8 17.5 31.8 30.5 34 42.5z"/>
+            <path class="ps-vein" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1" stroke-linecap="round" d="M35.2 8.5c2.6 11 2.6 22-.6 31"/>
+            <path class="ps-hull" stroke-linejoin="round" d="M9 45h46l-6.5 8.5h-33z"/>
+          </g>
+        </svg>
+        <strong class="brand-name">petalship</strong>
+      </a>
+    </header>
+    <section class="home-hero" aria-labelledby="homeTitle">
+      <h1 id="homeTitle">What should we <span class="glow-text">build</span> today?</h1>
+      <p class="home-sub">Describe your app in a sentence. Claude plans it with you first, then builds it on your own GitHub, Supabase and Vercel.</p>
+      <form class="home-prompt" id="homeForm" autocomplete="off">
+        <div class="home-step" id="homeIdeaStep">
+          <label class="visually-hidden" for="homeIdea">Describe your app</label>
+          <textarea id="homeIdea" rows="3" maxlength="500" placeholder="An app where…"></textarea>
+          <div class="home-row">
+            <span class="home-tip">Press Enter to start. Nothing is built until you approve the plan.</span>
+            <button class="send home-send" id="homeSend" type="submit" aria-label="Start this app">↑</button>
+          </div>
+        </div>
+        <div class="home-step" id="homeNameStep" hidden>
+          <p class="home-idea-echo" id="homeIdeaEcho"></p>
+          <label class="home-name">What should we call it?<input id="homeName" maxlength="60" placeholder="For example: Maya's Yoga"></label>
+          <p class="home-note">It goes in a new private repo on your GitHub. You can rename it later.</p>
+          <p class="add-error" id="homeError" hidden></p>
+          <div class="home-row">
+            <button class="ghost" id="homeEdit" type="button">← Edit the idea</button>
+            <button class="primary glow-btn" id="homeCreate" type="submit">Create and plan it</button>
+          </div>
+        </div>
+      </form>
+      <div class="home-chips" id="homeChips" aria-label="Start from an idea"></div>
+    </section>
+    <section class="home-projects" aria-labelledby="homeProjectsTitle">
+      <h2 class="visually-hidden" id="homeProjectsTitle">Your apps</h2>
+      <div class="home-tabs-row">
+        <div class="home-tabs" role="tablist" aria-label="Sort your apps">
+          <label class="home-search" id="homeSearchWrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="homeSearch" type="search" placeholder="Search" aria-label="Search your apps" autocomplete="off">
+          </label>
+          <button class="home-tab" type="button" role="tab" data-tab="all" aria-selected="true">My apps</button>
+          <button class="home-tab" type="button" role="tab" data-tab="recent" aria-selected="false">Recently opened</button>
+          <button class="home-tab" type="button" role="tab" data-tab="pinned" aria-selected="false">Pinned</button>
+          <button class="home-tab" type="button" role="tab" data-tab="live" aria-selected="false">Live</button>
+        </div>
+        <button class="icon-btn home-import" id="homeImport" type="button" aria-label="Open an app from GitHub" data-tip="Open an app from GitHub">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <ul class="home-grid" id="homeGrid" role="tabpanel"></ul>
+      <p class="home-empty" id="homeEmpty" hidden>No apps yet. Describe one above and it will show up here.</p>
+    </section>
+  </div>
+
+  <!-- This app's settings: everything Petalship keeps for one app, in one place. Each row
+       says where things stand and opens the place to change it. -->
+  <div class="appset" id="appSettings" role="dialog" aria-modal="true" aria-labelledby="appSetName" hidden>
+    <nav class="appset-side" aria-label="Settings sections">
+      <button class="appset-back" id="appSetClose" type="button" aria-label="Back to the app" data-tip="Back to the app (Esc)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>Back to the app</span>
+      </button>
+      <ul class="appset-nav" id="appSetNav"></ul>
+    </nav>
+    <main class="appset-main" id="appSetMain">
+      <header class="appset-head">
+        <span class="appset-tile" id="appSetTile" aria-hidden="true"></span>
+        <div>
+          <h2 id="appSetName">Your app</h2>
+          <p id="appSetSub"></p>
+        </div>
+      </header>
+      <div id="appSetSections"></div>
+    </main>
+  </div>
+  <div class="setup-backdrop" id="setup" hidden>
+    <div class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+      <h2 id="setupTitle">Two sign-ins and you're ready</h2>
+      <p class="setup-note">The builder uses your own Claude plan to make changes, and your own GitHub to keep your apps. Each takes about a minute.</p>
+      <ol class="setup-steps">
+        <li class="setup-step" id="claudeStep">
+          <div class="setup-row">
+            <span class="tick" aria-hidden="true"></span>
+            <div class="setup-text"><b>Claude</b><span id="claudeStatus">Checking…</span></div>
+            <button class="primary" id="claudeStart" type="button" hidden>Sign in to Claude</button>
+          </div>
+          <div class="setup-more" id="claudeCode" hidden>
+            <p>A Claude page opened in a new tab. Sign in there and press <b>Authorize</b>. Then copy the code it shows, paste it in the box below and press <b>Enter</b>.</p>
+            <p class="setup-alt">If no tab opened, <a id="claudeLink" target="_blank" rel="noopener">open the Claude sign-in page</a>.</p>
+            <div class="claude-term" id="claudeTerm" role="group" aria-label="Claude Code sign-in"></div>
+            <p class="setup-alt">This box is Claude Code's own sign-in. What you type goes straight to it, and Petalship doesn't keep it.</p>
+          </div>
+        </li>
+        <li class="setup-step" id="githubStep">
+          <div class="setup-row">
+            <span class="tick" aria-hidden="true"></span>
+            <div class="setup-text"><b>GitHub</b><span id="githubStatus">Checking…</span></div>
+            <button class="primary" id="githubStart" type="button" hidden>Sign in to GitHub</button>
+          </div>
+          <div class="setup-more" id="githubCode" hidden>
+            <p>On the GitHub page that opened, type this code, then press <b>Authorize</b>. This page notices by itself.</p>
+            <div class="device-code" id="githubCodeText"></div>
+            <p class="setup-alt">If no tab opened, <a id="githubLink" target="_blank" rel="noopener">open GitHub's code page</a>.</p>
+          </div>
+        </li>
+      </ol>
+      <p class="add-error" id="setupError" hidden></p>
+      <div class="setup-foot"><button class="ghost" id="setupDone" type="button">Close</button></div>
+    </div>
+  </div>
+  <div class="setup-backdrop" id="keys" hidden>
+    <form class="setup-card" id="keysForm" role="dialog" aria-modal="true" aria-labelledby="keysTitle" autocomplete="off">
+      <h2 id="keysTitle">Connect a database</h2>
+      <p class="setup-note" id="keysNote"></p>
+      <ol class="keys-steps" id="keysSteps" hidden></ol>
+      <p class="keys-link" id="keysLinkRow" hidden><a class="ghost small btn-link" id="keysLink" target="_blank" rel="noopener"></a></p>
+      <div class="add-project keys-fields" id="keysFields"></div>
+      <p class="add-error" id="keysError" hidden></p>
+      <ol class="keys-steps" id="keysErrorSteps" hidden></ol>
+      <p class="keys-alt" id="keysAltRow" hidden><button class="linkish" id="keysAlt" type="button"></button></p>
+      <div class="setup-foot">
+        <button class="ghost" id="keysRemove" type="button" hidden>Disconnect</button>
+        <button class="ghost" id="keysCancel" type="button">Cancel</button>
+        <button class="primary" id="keysSave" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+  <div class="setup-backdrop" id="domain" hidden>
+    <form class="setup-card" id="domainForm" role="dialog" aria-modal="true" aria-labelledby="domainTitle" autocomplete="off">
+      <h2 id="domainTitle">Use your own web address</h2>
+      <p class="setup-note">Type a web address you own, like myshop.com. If you don't have one yet, you can buy one at any domain company or at vercel.com.</p>
+      <div class="share-link">
+        <input id="domainInput" placeholder="myshop.com" aria-label="Your web address" spellcheck="false" required>
+        <button class="primary" id="domainSave" type="submit">Connect</button>
+      </div>
+      <p class="setup-note" id="domainStatus" hidden></p>
+      <table class="domain-records" id="domainSteps" hidden>
+        <thead><tr><th>Type</th><th>Name</th><th>Value</th></tr></thead>
+        <tbody id="domainRecords"></tbody>
+      </table>
+      <p class="add-error" id="domainError" hidden></p>
+      <div class="setup-foot">
+        <button class="ghost" id="domainClose" type="button">Close</button>
+        <button class="ghost" id="domainCheck" type="button" hidden>Check again</button>
+      </div>
+    </form>
+  </div>
+  <div class="setup-backdrop" id="share" hidden>
+    <div class="setup-card" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+      <h2 id="shareTitle">Share for feedback</h2>
+      <p class="setup-note" id="shareNote">Get a link friends can open to try this app and leave comments. They see the app only, never the builder. Turn it off any time and the link stops working.</p>
+      <div class="share-link" id="shareLinkRow" hidden>
+        <input id="shareLink" readonly aria-label="Share link">
+        <button class="ghost" id="shareCopy" type="button">Copy</button>
+      </div>
+      <p class="setup-note share-reach" id="shareReach" hidden></p>
+      <p class="add-error" id="shareError" hidden></p>
+      <h3 class="share-head" id="shareFeedbackHead" hidden>Feedback</h3>
+      <ul class="share-feedback" id="shareFeedback"></ul>
+      <div class="setup-foot">
+        <button class="ghost" id="shareClose" type="button">Close</button>
+        <button class="primary" id="shareToggle" type="button">Turn on sharing</button>
+      </div>
+    </div>
+  </div>
+  <div class="setup-backdrop" id="limits" hidden>
+    <div class="setup-card limits-card" role="dialog" aria-modal="true" aria-labelledby="limitsTitle">
+      <h2 id="limitsTitle">Your limits</h2>
+      <p class="setup-note">Petalship is free. Building uses your Claude plan and free time on GitHub, Supabase and Vercel. Here's how much is left.</p>
+      <div class="limit-rows" id="limitRows"></div>
+      <h3 class="limits-head">Make the most of it</h3>
+      <ol class="limit-tips" id="limitTips"></ol>
+      <div class="setup-foot">
+        <button class="primary" id="limitsClose" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+  <div class="setup-backdrop" id="security" hidden>
+    <div class="setup-card sec-card" role="dialog" aria-modal="true" aria-labelledby="securityTitle">
+      <h2 id="securityTitle">Security check</h2>
+      <p class="setup-note">Petalship checks your app before every Publish and Go live, and once a month. It catches the common mistakes that get small apps hacked. No check can promise an app is completely safe, so keep an eye on who can see what.</p>
+      <p class="sec-blocked" id="secBlocked" hidden>Nothing was sent yet. Fix these first, or publish anyway if you're sure.</p>
+      <p class="sec-when" id="secWhen"></p>
+      <ol class="sec-checks" id="secChecks"></ol>
+      <h3 class="limits-head" id="secFindingsHead" hidden>What to fix</h3>
+      <ol class="sec-findings" id="secFindings"></ol>
+      <div class="setup-foot">
+        <button class="ghost" id="secAnyway" type="button" hidden>Publish anyway</button>
+        <button class="ghost" id="secRun" type="button">Check now</button>
+        <button class="primary glow-btn" id="secFix" type="button" hidden>Fix them with Claude</button>
+        <button class="primary" id="secClose" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+  <div class="setup-backdrop" id="feedback" hidden>
+    <form class="setup-card" id="feedbackForm" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle" autocomplete="off">
+      <h2 id="feedbackTitle">Feedback on Petalship</h2>
+      <p class="setup-note">Tell us what worked, what broke or what you wish it did. It opens on GitHub, where you can read it over and press Submit. It's public there, so leave out passwords and personal details.</p>
+      <div class="feedback-kinds" role="radiogroup" aria-label="What kind of feedback is it?">
+        <label><input type="radio" name="feedbackKind" value="Something broke" checked><span>Something broke</span></label>
+        <label><input type="radio" name="feedbackKind" value="An idea"><span>An idea</span></label>
+        <label><input type="radio" name="feedbackKind" value="Something confusing"><span>Something confusing</span></label>
+        <label><input type="radio" name="feedbackKind" value="I love it"><span>I love it</span></label>
+      </div>
+      <textarea id="feedbackText" rows="5" maxlength="2000" placeholder="What were you doing, and what happened?" aria-label="Your feedback" required></textarea>
+      <div class="setup-foot">
+        <button class="ghost" id="feedbackCancel" type="button">Cancel</button>
+        <button class="primary" id="feedbackSend" type="submit">Continue on GitHub</button>
+      </div>
+    </form>
+  </div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

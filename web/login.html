@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Petalship sign-in</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='s'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23FF1F7A'/%3E%3Cstop%20offset='1'%20stop-color='%23FF1F7A'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='w'%20x1='0'%20y1='0'%20x2='1'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%2314A39C'/%3E%3Cstop%20offset='1'%20stop-color='%2314A39C'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20fill='none'%20stroke='url(%23w)'%20stroke-width='3.6'%20stroke-linecap='round'%20d='M4%2058c4-3.5%208-3.5%2012%200s8%203.5%2012%200%208-3.5%2012%200%208%203.5%2012%200%208-3.5%208-1'/%3E%3Crect%20x='30'%20y='5'%20width='2.6'%20height='40'%20rx='1.3'%20fill='%2317171C'/%3E%3Cpath%20fill='%230E7C78'%20d='M28.6%2042C17%2038%2015.6%2026%2027.6%2017.5c.4%209%20.6%2016.5%201%2024.5z'/%3E%3Cpath%20fill='url(%23s)'%20d='M34%2042.5C52.5%2036%2055%2017.5%2034.6%204.5%2031.8%2017.5%2031.8%2030.5%2034%2042.5z'/%3E%3Cpath%20fill='%2317171C'%20d='M9%2045h46l-6.5%208.5h-33z'/%3E%3C/svg%3E">
+</head>
+<body class="login">
+  <form class="card" id="f">
+    <div class="login-brand"><svg class="ps-logo" width="40" height="40" viewBox="0 0 64 64" aria-hidden="true">
+        <defs>
+          <linearGradient id="login-sail" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF1F7A"/><stop offset="1" stop-color="#FF1F7A"/></linearGradient>
+          <linearGradient id="login-wave" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14A39C"/><stop offset="1" stop-color="#14A39C"/></linearGradient>
+          <clipPath id="login-clip"><rect width="64" height="64"/></clipPath>
+        </defs>
+        <g clip-path="url(#login-clip)"><path class="ps-wave" fill="none" stroke="url(#login-wave)" stroke-width="3.2" stroke-linecap="round" d="M-16 57c4-3.5 8-3.5 12 0s8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0"/></g>
+        <g class="ps-boat">
+          <rect class="ps-hull" x="30" y="5" width="2.6" height="40" rx="1.3"/>
+          <path class="ps-jib" fill="#0E7C78" d="M28.6 42C17 38 15.6 26 27.6 17.5c.4 9 .6 16.5 1 24.5z"/>
+          <path class="ps-sail" fill="url(#login-sail)" d="M34 42.5C52.5 36 55 17.5 34.6 4.5 31.8 17.5 31.8 30.5 34 42.5z"/>
+          <path class="ps-vein" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1" stroke-linecap="round" d="M35.2 8.5c2.6 11 2.6 22-.6 31"/>
+          <path class="ps-hull" stroke-linejoin="round" d="M9 45h46l-6.5 8.5h-33z"/>
+        </g>
+      </svg><h1>petalship</h1></div>
+    <p class="login-tag">Tell it. Ship it.</p>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <p class="err" id="err"></p>
+  </form>
+  <script>
+    document.getElementById('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await fetch('/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: document.getElementById('pw').value }) });
+      if (r.ok) location.reload(); else document.getElementById('err').textContent = 'Wrong password.';
+    });
+  </script>
+</body>
+</html>

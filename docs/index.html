@@ -1,0 +1,929 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Petalship</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one centered column of bands on cool pale grey; flat hot pink is the one accent with deep sea teal beside it, and a faint pink and teal haze behind the hero. Palette drawn from calm pastel SaaS shots on Dribbble. */
+:root {
+  --paper: #F3F3F6; --card: #FFFFFF; --sunk: #E8E8EE; --ink: #17171C; --muted: #5B5B68; --line: #DCDCE4;
+  --accent: #FF1F7A; --accent-ink: #C2005F; --on-accent: #17171C; --ok: #256A4C; --ok-bg: #DDF0E6;
+  --deep: #1B1A22; --on-deep: #F4F2F8;
+  --haze-pink: rgba(255, 31, 122, .22); --haze-lav: rgba(14, 124, 120, .16); --sea: #0E7C78; --on-sea: #FFFFFF;
+  --glow: linear-gradient(135deg, #FF1F7A 0%, #FF1F7A 100%);
+  --shadow: 0 1px 2px rgba(23, 23, 40, .05), 0 14px 40px rgba(23, 23, 40, .07);
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --f-body: "Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r-lg: 28px; --r-md: 18px; --r-sm: 12px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #141418; --card: #1C1C22; --sunk: #24242B; --ink: #F1F0F5; --muted: #A6A5B3; --line: #2F2F38;
+  --accent: #FF1F7A; --accent-ink: #FF5CA0; --on-accent: #17171C; --ok: #7FD1A0; --ok-bg: #1D3329;
+  --deep: #1B1A22; --on-deep: #F4F2F8;
+  --haze-pink: rgba(255, 31, 122, .13); --haze-lav: rgba(43, 179, 168, .10); --sea: #1E9F97; --on-sea: #FFFFFF;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 40px rgba(0,0,0,.35); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --paper: #141418; --card: #1C1C22; --sunk: #24242B; --ink: #F1F0F5; --muted: #A6A5B3; --line: #2F2F38;
+  --accent: #FF1F7A; --accent-ink: #FF5CA0; --on-accent: #17171C; --ok: #7FD1A0; --ok-bg: #1D3329;
+  --deep: #1B1A22; --on-deep: #F4F2F8;
+  --haze-pink: rgba(255, 31, 122, .13); --haze-lav: rgba(43, 179, 168, .10); --sea: #1E9F97; --on-sea: #FFFFFF;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 40px rgba(0,0,0,.35); color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--f-body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.8rem, 7.2vw, 5.6rem); }
+h2 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); }
+h3 { font-size: 1.28rem; letter-spacing: -0.015em; line-height: 1.2; font-weight: 700; }
+em.s { font-family: var(--f-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: var(--accent-ink); }
+p { margin: 0; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section.band { padding-block: clamp(64px, 9vw, 120px); }
+.eyebrow { font: 500 .78rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 60ch; }
+.head { display: grid; gap: 18px; margin-bottom: 48px; max-width: 760px; }
+
+.btn { display: inline-flex; align-items: center; gap: 10px; border-radius: 999px; padding: 15px 26px; font: 600 1rem/1 var(--f-body); text-decoration: none; border: 1.5px solid var(--ink); transition: transform .15s ease, background .15s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn .arr { transition: transform .15s ease; }
+.btn:hover .arr { transform: translateX(3px); }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--paper); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 1.15rem/1 var(--f-display); letter-spacing: -0.02em; text-decoration: none; }
+.logo { width: 26px; height: 26px; border-radius: 8px; background: var(--glow); box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.navlinks { display: flex; align-items: center; gap: 26px; font-weight: 500; }
+.navlinks a { text-decoration: none; color: var(--muted); }
+.navlinks a:hover { color: var(--ink); }
+.navlinks .btn { padding: 10px 18px; color: var(--paper); }
+@media (max-width: 760px) { .navlinks a:not(.btn) { display: none; } }
+
+/* hero */
+.hero { background: radial-gradient(60% 70% at 85% 30%, var(--haze-pink), transparent 70%), radial-gradient(50% 60% at 10% 80%, var(--haze-lav), transparent 70%); padding-block: clamp(48px, 7vw, 90px) clamp(56px, 8vw, 100px); }
+.hero-grid { display: grid; grid-template-columns: 1.02fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+.hero-copy { display: grid; gap: 26px; min-width: 0; }
+.free-chip { justify-self: start; display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 7px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 600; font-size: .92rem; }
+.free-chip b { background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 4px 10px; font-size: .8rem; letter-spacing: .02em; }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.ticks { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: .95rem; list-style: none; padding: 0; margin: 0; }
+.ticks li { display: inline-flex; align-items: center; gap: 8px; }
+.ticks li::before { content: "✓"; flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); font: 700 .72rem/1 var(--f-body); }
+@media (max-width: 560px) {
+  .ticks { flex-direction: column; gap: 10px; }
+  .ctas { display: grid; grid-template-columns: 1fr; }
+  .ctas .btn { justify-content: center; }
+  .win-bar .mbtn:not(.go) { display: none; }
+}
+.hero-art { position: relative; min-width: 0; }
+.stamp { position: absolute; right: -10px; top: -26px; width: 118px; height: 118px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; text-align: center; transform: rotate(10deg); box-shadow: var(--shadow); z-index: 3; animation: spin-in .9s cubic-bezier(.2,.9,.3,1.3) both .3s; }
+.stamp span { font: 800 2.2rem/0.9 var(--f-display); letter-spacing: -0.04em; display: block; }
+.stamp small { font: 500 .66rem/1.2 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+@keyframes spin-in { from { transform: rotate(-30deg) scale(.6); } to { transform: rotate(10deg) scale(1); } }
+@media (max-width: 920px) { .hero-grid { grid-template-columns: 1fr; } .stamp { right: 6px; top: -40px; width: 96px; height: 96px; } .stamp span { font-size: 1.8rem; } }
+
+/* labels on pictures */
+.tag { position: absolute; left: 14px; bottom: 14px; z-index: 2; font: 500 .7rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 7px 10px; border-radius: 999px; background: var(--ink); color: var(--paper); }
+.tag.real::before { content: "● "; color: #4ade80; }
+.tag.illo::before { content: "✎ "; }
+
+/* mock window (illustrations of the builder) */
+.win { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow); overflow: hidden; }
+.win-bar { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--sunk); font-size: .78rem; color: var(--muted); }
+.dots { display: flex; gap: 5px; } .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: block; }
+.win-bar .mlogo { width: 14px; height: 14px; border-radius: 4px; background: var(--glow); }
+.win-bar .sp { flex: 1; }
+.mbtn { font-size: .72rem; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); white-space: nowrap; }
+.mbtn.go { background: var(--sea); color: var(--on-sea); border: 0; font-weight: 600; }
+.split { display: grid; grid-template-columns: 0.95fr 1.25fr; min-height: 330px; }
+.chat { padding: 14px; display: flex; flex-direction: column; gap: 10px; border-right: 1px solid var(--line); font-size: .82rem; line-height: 1.45; }
+.msg { padding: 9px 12px; border-radius: 14px; max-width: 92%; }
+.msg.you { align-self: flex-end; background: var(--sunk); border-bottom-right-radius: 4px; }
+.msg.cl { background: transparent; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.msg.cl b { display: block; font-size: .72rem; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .72rem; padding: 4px 9px; border-radius: 999px; background: var(--sunk); border: 1px solid var(--line); }
+.composer { margin-top: auto; display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; color: var(--muted); }
+.composer .sp { flex: 1; }
+.prev { padding: 14px; background: var(--paper); display: flex; flex-direction: column; gap: 10px; }
+.site { flex: 1; border-radius: 12px; background: #fafafc; color: #2a241c; padding: 16px; display: grid; gap: 10px; align-content: start; border: 1px solid var(--line); }
+.site .sh { font: 800 1.15rem/1.05 var(--f-display); letter-spacing: -0.02em; }
+.site .sh em { font-family: var(--f-serif); font-weight: 400; font-style: italic; color: #2f6f62; }
+.site .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; background: #fff; border-radius: 9px; font-size: .74rem; border: 1px solid #e6e6ee; }
+.site .row button { font: 600 .68rem/1 var(--f-body); background: #2f6f62; color: #fff; border: 0; border-radius: 999px; padding: 6px 10px; }
+.site .row.sel { outline: 2px dashed var(--accent); outline-offset: 2px; }
+.devs { display: flex; gap: 6px; justify-content: center; }
+@media (max-width: 560px) { .split { grid-template-columns: 1fr; } .chat { border-right: 0; border-bottom: 1px solid var(--line); } }
+
+/* loop */
+.loop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: lp; }
+.loop li { list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px; display: grid; gap: 10px; position: relative; }
+.loop li .who { font: 500 .72rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.loop li p { color: var(--muted); font-size: .98rem; }
+.loop li:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 50%; transform: translate(50%, -50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 700; z-index: 1; }
+.loop-note { margin-top: 18px; color: var(--muted); font-size: .98rem; }
+.loop ol, ol.loop { padding: 0; margin: 0; }
+@media (max-width: 860px) { .loop { grid-template-columns: 1fr 1fr; } .loop li:nth-child(2)::after { display: none; } }
+@media (max-width: 520px) { .loop { grid-template-columns: 1fr; } .loop li::after { display: none !important; } }
+
+/* features */
+.feat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.f { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 26px; display: grid; gap: 12px; align-content: start; transition: transform .2s ease, border-color .2s ease; }
+.f:hover { transform: translateY(-3px); border-color: var(--accent); }
+.f .ic { width: 44px; height: 44px; border-radius: 14px; background: var(--sunk); display: grid; place-items: center; font-size: 1.3rem; color: var(--accent-ink); font-family: var(--f-display); font-weight: 800; }
+.f p { color: var(--muted); font-size: .98rem; }
+.f.hl { background: var(--deep); color: var(--on-deep); border-color: var(--deep); }
+.f.hl p { color: color-mix(in srgb, var(--on-deep) 75%, transparent); }
+.f.hl .ic { background: var(--accent); color: var(--on-accent); }
+@media (max-width: 900px) { .feat { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .feat { grid-template-columns: 1fr; } }
+
+/* setup steps */
+.band.dark { background: var(--sunk); }
+.steps { display: grid; gap: clamp(56px, 7vw, 96px); }
+.step { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+.step:nth-child(even) .step-copy { order: 2; }
+.step-copy { display: grid; gap: 16px; min-width: 0; }
+.num { display: flex; align-items: center; gap: 12px; }
+.num b { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; font: 800 1.15rem/1 var(--f-display); }
+.num span { font: 500 .74rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.step-copy h3 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); letter-spacing: -0.025em; line-height: 1.08; font-weight: 800; }
+.step-copy p { color: var(--muted); }
+.step-copy ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: .98rem; }
+.step-copy li { display: flex; gap: 10px; }
+.step-copy li::before { content: ""; flex: none; width: 7px; height: 7px; margin-top: .62em; border-radius: 50%; background: var(--accent); }
+.time { justify-self: start; font: 500 .74rem/1 var(--f-mono); padding: 7px 11px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
+.shot { position: relative; border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--card); min-width: 0; }
+.shot .url { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--card); border-bottom: 1px solid var(--line); font: 500 .74rem/1 var(--f-mono); color: var(--muted); }
+.shot .url span { background: var(--sunk); border-radius: 999px; padding: 5px 12px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.pair { display: grid; gap: 14px; min-width: 0; }
+@media (max-width: 860px) { .step { grid-template-columns: 1fr; } .step:nth-child(even) .step-copy { order: 0; } }
+
+/* small illustration bits */
+.panel { padding: 20px; display: grid; gap: 12px; font-size: .9rem; }
+.panel .ph { display: flex; justify-content: space-between; align-items: baseline; }
+.panel .ph strong { font-family: var(--f-display); font-size: 1.05rem; }
+.panel .ph small { color: var(--muted); }
+.meter { height: 6px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 50%; background: var(--ok); border-radius: 999px; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--paper); }
+.item .dot { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: .75rem; flex: none; }
+.item.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.item.done { color: var(--muted); }
+.item .grow { flex: 1; min-width: 0; }
+.item .grow small { display: block; color: var(--muted); font-size: .78rem; }
+.fake-btn { font: 600 .78rem/1 var(--f-body); padding: 8px 13px; border-radius: 999px; background: var(--ink); color: var(--paper); white-space: nowrap; }
+.fake-btn.ok { background: var(--ok-bg); color: var(--ok); }
+.field { display: grid; gap: 5px; font-size: .78rem; color: var(--muted); font-weight: 600; }
+.field div { font-size: .88rem; color: var(--ink); font-weight: 400; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); }
+.plan { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 14px; background: var(--paper); display: grid; gap: 6px; font-size: .84rem; }
+.plan strong { font-family: var(--f-display); }
+.plan ol { margin: 0; padding-left: 1.1em; color: var(--muted); }
+.slider { position: relative; height: 150px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.slider .a, .slider .b { position: absolute; inset: 0; padding: 16px; display: grid; align-content: start; gap: 8px; }
+.slider .a { background: #eeeef3; color: #45454f; }
+.slider .b { background: #1f3b35; color: #f2ead9; clip-path: inset(0 0 0 52%); }
+.slider .a b, .slider .b b { font: 800 1.2rem/1 var(--f-display); }
+.slider .a span, .slider .b span { justify-self: start; font-size: .72rem; padding: 5px 10px; border-radius: 999px; }
+.slider .a span { background: #dcdce6; } .slider .b span { background: #FF1F7A; color: #17171C; font-weight: 700; }
+.slider .bar { position: absolute; top: 0; bottom: 0; left: 52%; width: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.slider .bar::after { content: "⇆"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #222; display: grid; place-items: center; font-size: .85rem; box-shadow: var(--shadow); }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.comment { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 12px 14px; background: var(--paper); display: grid; gap: 8px; font-size: .86rem; }
+.comment .who { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; font-weight: 700; color: #fff; }
+.comment .acts { display: flex; gap: 8px; }
+.live { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--r-sm); background: var(--ok-bg); color: var(--ok); font-weight: 600; font-size: .9rem; }
+.live .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 50%, transparent); animation: pulse 2s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 10px transparent; } }
+.mono { font-family: var(--f-mono); font-size: .8rem; }
+.dns { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 14px; font-size: .8rem; align-items: center; }
+.dns span:nth-child(3n+1) { font-family: var(--f-mono); color: var(--muted); }
+.dns span:nth-child(3n+2) { font-family: var(--f-mono); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* yours */
+.yours { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.y { padding: 28px; border-radius: var(--r-md); border: 1.5px solid var(--ink); display: grid; gap: 10px; align-content: start; }
+.y .big { font: 800 2.6rem/1 var(--f-display); letter-spacing: -0.04em; }
+.y p { color: var(--muted); }
+@media (max-width: 860px) { .yours { grid-template-columns: 1fr; } }
+
+/* pricing */
+.price-grid { display: grid; grid-template-columns: 0.9fr 1.3fr; gap: 20px; align-items: start; }
+.free-card { position: relative; background: var(--deep); color: var(--on-deep); border-radius: var(--r-lg); padding: clamp(28px, 4vw, 44px); display: grid; gap: 22px; overflow: hidden; }
+.free-card::after { content: ""; position: absolute; width: 260px; height: 260px; right: -90px; top: -90px; border-radius: 50%; background: var(--accent); opacity: .9; }
+.free-card > * { position: relative; z-index: 1; }
+.free-card .plan-name { font: 500 .78rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+.free-card .amt { font: 800 clamp(5rem, 10vw, 7.5rem)/.85 var(--f-display); letter-spacing: -0.06em; }
+.free-card .amt small { font: 400 1.6rem/1 var(--f-serif); font-style: italic; letter-spacing: 0; margin-left: 6px; }
+.free-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.free-card li::before { content: "✓"; color: var(--accent); font-weight: 800; margin-right: 10px; }
+.free-card .btn { justify-self: start; background: var(--on-deep); color: var(--deep); border-color: var(--on-deep); }
+.need { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(22px, 3vw, 34px); display: grid; gap: 6px; min-width: 0; }
+.need-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.need-head h3 { font-size: 1.5rem; }
+.need-head span { color: var(--muted); font-size: .9rem; }
+.svc { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; padding: 16px 0; border-top: 1px solid var(--line); }
+.svc .nm { font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pill { font: 500 .66rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; }
+.pill.req { background: var(--accent); color: var(--on-accent); }
+.pill.opt { background: var(--sunk); color: var(--muted); }
+.svc .cost { font: 800 1.15rem/1.2 var(--f-display); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.svc .cost small { display: block; font: 400 .78rem/1.3 var(--f-body); color: var(--muted); }
+.svc .what { color: var(--muted); font-size: .92rem; grid-column: 1 / -1; max-width: 62ch; }
+.total { margin-top: 10px; padding: 18px 20px; border-radius: var(--r-md); background: var(--sunk); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.total b { font: 800 1.6rem/1 var(--f-display); letter-spacing: -0.02em; }
+.total p { color: var(--muted); font-size: .92rem; max-width: 40ch; }
+.checked { margin-top: 12px; font-size: .82rem; color: var(--muted); }
+@media (max-width: 900px) { .price-grid { grid-template-columns: 1fr; } }
+
+/* faq */
+.faq { display: grid; gap: 10px; max-width: 820px; }
+.faq details { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 22px; }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font: 700 1.08rem/1.3 var(--f-display); letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); font-weight: 600; transition: transform .2s ease; }
+.faq details[open] summary::after { transform: rotate(45deg); background: var(--accent); color: var(--on-accent); }
+.faq details p { padding-bottom: 20px; color: var(--muted); max-width: 66ch; }
+
+/* closing */
+.closing { text-align: center; display: grid; gap: 24px; justify-items: center; }
+.closing h2 { font-size: clamp(2.6rem, 6.5vw, 5rem); max-width: 14ch; }
+.motto { font: 600 clamp(1.15rem, 2.6vw, 1.5rem)/1.3 var(--f-display); letter-spacing: -0.01em; max-width: 30ch; color: var(--ink); }
+.motto em { color: var(--accent-ink); }
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; color: var(--muted); font-size: .86rem; }
+footer p { max-width: 70ch; }
+
+/* artifact vs real app */
+.vs { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
+.vs > div { padding: clamp(22px, 3vw, 34px); display: grid; gap: 16px; align-content: start; min-width: 0; }
+.vs .them { background: var(--sunk); }
+.vs .us { background: var(--deep); color: var(--on-deep); }
+.vs .lab { font: 500 .74rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
+.vs .them .lab { color: var(--muted); }
+.vs .us .lab { color: var(--accent-ink); }
+.vs h3 { font-size: 1.5rem; }
+.vs dl { margin: 0; display: grid; gap: 14px; }
+.vs dt { font-size: .8rem; font-weight: 600; opacity: .7; }
+.vs dd { margin: 2px 0 0; font-size: 1.02rem; }
+.vs .us dd::before { content: "✓ "; color: var(--accent-ink); font-weight: 800; }
+@media (max-width: 680px) { .vs { grid-template-columns: 1fr; } }
+
+/* connected flow */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.flow li { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 22px; display: grid; gap: 10px; align-content: start; }
+.flow .where { display: flex; align-items: center; gap: 10px; font: 700 1.05rem/1.2 var(--f-display); }
+.flow .badge { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font: 800 .95rem/1 var(--f-display); flex: none; }
+.flow .b-gh { background: var(--deep); color: var(--on-deep); }
+.flow .b-ts { background: var(--glow); color: #17171C; }
+.flow .b-vc { background: var(--ink); color: var(--paper); }
+.flow .b-web { background: var(--accent); color: var(--on-accent); }
+.flow .once { justify-self: start; font: 500 .7rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
+.flow p { color: var(--muted); font-size: .96rem; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -14px; top: 34px; transform: translateX(50%); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 700; z-index: 1; }
+.flow-note { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: .96rem; list-style: none; padding: 0; }
+.flow-note li::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 8px; }
+@media (max-width: 900px) { .flow { grid-template-columns: 1fr 1fr; } .flow li:nth-child(2)::after { display: none; } }
+@media (max-width: 520px) { .flow { grid-template-columns: 1fr; } .flow li::after { display: none !important; } }
+
+/* scroll progress */
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; pointer-events: none; }
+.progress i { display: block; height: 100%; background: var(--sea); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* hero load sequence */
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.hero-copy > * { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+.hero-copy > *:nth-child(1) { animation-delay: .05s; }
+.hero-copy > *:nth-child(2) { animation-delay: .15s; }
+.hero-copy > *:nth-child(3) { animation-delay: .3s; }
+.hero-copy > *:nth-child(4) { animation-delay: .45s; }
+.hero-copy > *:nth-child(5) { animation-delay: .6s; }
+.hero-copy > *:nth-child(6) { animation-delay: .75s; }
+.hero-copy .motto { margin: 0 0 -6px; font: 500 clamp(.95rem, 1.6vw, 1.05rem)/1.4 var(--f-body); color: var(--muted); max-width: 40ch; padding-left: 12px; border-left: 3px solid var(--accent); }
+.hero-art .win { animation: rise 1s cubic-bezier(.2,.7,.2,1) .35s both; }
+.hero-art .msg.you { animation: rise .6s ease-out .9s both; }
+.hero-art .msg.cl { animation: rise .6s ease-out 1.4s both; }
+.hero-art .chat .chips { animation: rise .6s ease-out 1.8s both; }
+.hero-art .site .row { animation: rise .6s ease-out both; }
+.hero-art .site .row:nth-child(2) { animation-delay: 1.5s; }
+.hero-art .site .row:nth-child(3) { animation-delay: 1.62s; }
+.hero-art .site .row:nth-child(4) { animation-delay: 1.74s; }
+
+/* scroll reveal: only when script runs; resting state stays faintly visible */
+main { overflow-x: clip; }
+.rv [data-rv] { transition: opacity .9s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform 1s cubic-bezier(.2,.7,.2,1) var(--d, 0ms); }
+.rv [data-rv]:not(.in) { opacity: .06; }
+.rv [data-rv="up"]:not(.in) { transform: translateY(48px); }
+.rv [data-rv="left"]:not(.in) { transform: translateX(-90px); }
+.rv [data-rv="right"]:not(.in) { transform: translateX(90px); }
+@media (max-width: 760px) {
+  .rv [data-rv="left"]:not(.in) { transform: translateX(-70vw) rotate(-4deg); }
+  .rv [data-rv="right"]:not(.in) { transform: translateX(70vw) rotate(4deg); }
+}
+.rv [data-rv="zoom"]:not(.in) { transform: translateY(28px) scale(.94); }
+.rv .f:hover { transform: none; }
+.step .num b { transition: background .5s ease, border-color .5s ease, color .5s ease; }
+.rv .step-copy.in .num b { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* logo mark: the rocket floats up and down on a loop, the flame flickers */
+.mark { display: block; flex: none; overflow: visible; }
+.mark .mk-boat { transform-box: fill-box; transform-origin: 50% 100%; animation: mk-bob 3s ease-in-out infinite; }
+.mark .mk-sail, .mark .mk-jib, .mark .mk-vein { transform-box: fill-box; transform-origin: 0% 100%; animation: mk-flutter 1.8s ease-in-out infinite alternate; }
+.mark .mk-jib { transform-origin: 100% 100%; animation-delay: .3s; }
+.mark .mk-wave { animation: mk-roll 2.4s linear infinite; }
+@keyframes mk-bob { 0%, 100% { transform: translateY(1.5px) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(4deg); } }
+@keyframes mk-flutter { from { transform: scaleX(.93); } to { transform: scaleX(1.04); } }
+@keyframes mk-roll { from { transform: translateX(0); } to { transform: translateX(-24px); } }
+.brand .wordmark { letter-spacing: -0.01em; }
+.brand .mark { width: 34px; height: 34px; }
+.win-bar .mark { width: 18px; height: 18px; }
+.closing .mark { width: clamp(96px, 16vw, 150px); height: auto; filter: drop-shadow(0 18px 30px rgba(23, 23, 40, .12)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* phone-size real screenshots */
+.shot.phone { justify-self: center; width: min(100%, 340px); }
+.shot.phone img { aspect-ratio: auto; max-height: 560px; object-fit: cover; object-position: top; }
+
+/* what each service does */
+.roles-wrap { margin: 0 0 clamp(36px, 5vw, 56px); display: grid; gap: 14px; }
+.roles { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow); }
+.roles th, .roles td { text-align: left; vertical-align: top; padding: 16px 18px; border-top: 1px solid var(--line); font-size: .98rem; }
+.roles thead th { border-top: 0; background: var(--sunk); font: 500 .74rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.roles tbody th { font: 700 1.05rem/1.25 var(--f-display); white-space: nowrap; }
+.roles .need-tag { display: block; margin-top: 6px; font: 600 .72rem/1 var(--f-body); color: var(--muted); }
+.roles .need-tag.req { color: var(--accent-ink); }
+.roles td { color: var(--muted); }
+.roles td:nth-child(2) { color: var(--ink); }
+.roles-tip { color: var(--muted); font-size: .96rem; }
+.roles-tip b { color: var(--ink); }
+@media (max-width: 640px) {
+  .roles thead { display: none; }
+  .roles, .roles tbody, .roles tr, .roles th, .roles td { display: block; }
+  .roles tr { padding: 16px 18px; border-top: 1px solid var(--line); }
+  .roles tbody tr:first-child { border-top: 0; }
+  .roles tbody th, .roles td { padding: 0; border: 0; white-space: normal; }
+  .roles td { margin-top: 8px; }
+  .roles td::before { content: attr(data-label); display: block; font: 500 .68rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+}
+
+/* why I built this */
+.why { max-width: 760px; margin: 0 auto; display: grid; gap: 22px; }
+.why h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); }
+.why-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(26px, 4vw, 44px); box-shadow: var(--shadow); display: grid; gap: 16px; }
+.why-card::before { content: "\201C"; position: absolute; top: -34px; left: 22px; font: italic 7rem/1 var(--f-serif, serif); color: var(--accent); }
+.why-card p { font-size: 1.12rem; line-height: 1.6; }
+.why-card p.big { font: 700 clamp(1.3rem, 2.8vw, 1.7rem)/1.3 var(--f-display); letter-spacing: -0.01em; }
+.why-sign { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.why-sign { gap: 16px; }
+.why-sign .av { width: 84px; height: 84px; border-radius: 50%; padding: 3px; background: var(--glow); flex: none; box-shadow: 0 10px 28px -10px var(--haze-pink); }
+.why-sign .av img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; border: 3px solid var(--card); }
+.why-sign b { display: block; font-size: 1.02rem; }
+.why-sign small { color: var(--muted); }
+
+/* ===== v14: shorter, calmer layout ===== */
+section.band { padding-block: clamp(56px, 7vw, 100px); }
+.head { margin-bottom: 36px; }
+.head.center { text-align: center; justify-items: center; margin-inline: auto; }
+.hero .lede { max-width: 46ch; }
+
+/* real app: compact route strip */
+.route { margin: 22px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.route li { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.route li span { padding: 9px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.route li.end span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.route li:not(:last-child)::after { content: "→"; color: var(--accent-ink); font-weight: 700; }
+.route-note { margin-top: 12px; color: var(--muted); font-size: .96rem; }
+.stack { margin: 6px 0 34px; display: grid; gap: 0; }
+.stack .top { background: var(--glow); color: #17171C; border-radius: var(--r-lg); padding: clamp(20px, 3vw, 30px); display: grid; gap: 8px; box-shadow: var(--shadow); position: relative; z-index: 1; }
+.stack .top .kicker { font: 500 .72rem/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+.stack .top h3 { margin: 0; font-family: var(--f-display); font-size: clamp(1.4rem, 2.6vw, 1.9rem); display: flex; align-items: center; gap: 10px; }
+.stack .top h3 .logo { background: #17171C; }
+.stack .top p { margin: 0; max-width: 60ch; font-size: 1.02rem; }
+.stack .pipes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; height: 26px; padding: 0 8%; }
+.stack .pipes i { justify-self: center; width: 2px; background: repeating-linear-gradient(to bottom, var(--accent-ink) 0 5px, transparent 5px 10px); }
+.stack .base { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stack .base div { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; display: grid; gap: 4px; align-content: start; }
+.stack .base b { font-family: var(--f-display); font-size: 1.05rem; }
+.stack .base span { color: var(--muted); font-size: .92rem; }
+.stack .base small { font: 500 .7rem/1.3 var(--f-mono); color: var(--accent-ink); }
+.stack .owned { margin: 12px 0 0; text-align: center; font: 500 .74rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.stack .vs-line { margin: 18px 0 0; padding: 16px 18px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 var(--r-md) var(--r-md) 0; }
+@media (max-width: 760px) {
+  .stack .base { grid-template-columns: 1fr 1fr; }
+  .stack .pipes { grid-template-columns: 1fr 1fr; padding: 0 20%; }
+  .stack .pipes i:nth-child(n+3) { display: none; }
+}
+
+/* three big feature tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(24px, 3vw, 34px); display: grid; gap: 12px; align-content: start; }
+.tile .ic { width: 52px; height: 52px; border-radius: 16px; background: var(--glow); display: grid; place-items: center; font: 800 1.4rem/1 var(--f-display); color: #17171C; }
+.tile h3 { font-size: clamp(1.35rem, 2.2vw, 1.6rem); font-weight: 800; letter-spacing: -0.02em; }
+.tile p { color: var(--muted); }
+.more { margin-top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md); padding: 0 22px; }
+.more summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 18px 0; font: 700 1.02rem/1.3 var(--f-display); }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: "+"; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); transition: transform .2s ease; }
+.more[open] summary::after { transform: rotate(45deg); background: var(--accent); color: var(--on-accent); }
+.more ul { list-style: none; margin: 0; padding: 0 0 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; }
+.more li { color: var(--muted); font-size: .96rem; }
+.more li b { color: var(--ink); display: block; }
+@media (max-width: 860px) { .tiles { grid-template-columns: 1fr; } .more ul { grid-template-columns: 1fr; } }
+
+/* setup gallery: swipe sideways */
+.gallery { display: grid; grid-auto-flow: column; grid-auto-columns: min(82vw, 330px); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px max(16px, env(safe-area-inset-left, 0px)) 18px; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.card { scroll-snap-align: start; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: grid; grid-template-rows: auto 1fr; box-shadow: var(--shadow); }
+.card .copy { padding: 22px 22px 16px; display: grid; gap: 8px; align-content: start; }
+.card .n { font: 500 .72rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
+.card h3 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.card p { color: var(--muted); font-size: .96rem; }
+.card .pic { position: relative; align-self: end; height: 380px; overflow: hidden; background: var(--sunk); border-top: 1px solid var(--line); }
+.card .pic img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.card .pic .win { margin: 16px; box-shadow: none; }
+.card.opt { border-style: dashed; }
+.swipe { margin-top: 6px; color: var(--muted); font-size: .9rem; }
+@media (min-width: 1100px) { .gallery { grid-auto-columns: calc((100% - 64px) / 5 + 40px); } }
+
+/* pricing: one merged table */
+.price2 { display: grid; grid-template-columns: .8fr 1.6fr; gap: 20px; align-items: start; }
+.price2 .free-card { gap: 18px; }
+.roles td.cost { font: 800 1.05rem/1.25 var(--f-display); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.roles td.cost small { display: block; font: 400 .78rem/1.3 var(--f-body); color: var(--muted); white-space: normal; }
+.price-foot { display: grid; gap: 8px; margin-top: 14px; }
+.price-foot p { color: var(--muted); font-size: .94rem; }
+.price-foot b { color: var(--ink); }
+@media (max-width: 900px) { .price2 { grid-template-columns: 1fr; } }
+
+/* why + faq + final call in one band */
+.story { display: grid; gap: clamp(56px, 7vw, 90px); }
+.faq { margin-inline: auto; width: 100%; }
+.closing { padding-top: 8px; }
+.closing .mark { width: clamp(84px, 12vw, 120px); }
+
+/* comparison table */
+.cmp tbody th { white-space: normal; }
+#vs-claude-code + .cmp td:nth-child(2) { color: var(--muted); }
+#vs-claude-code + .cmp td:nth-child(3) { color: var(--ink); font-weight: 600; }
+.cmp tr.us th, .cmp tr.us td { background: color-mix(in srgb, var(--accent) 22%, var(--card)); color: var(--ink); }
+.cmp tr.us th { color: var(--accent-ink); }
+@media (max-width: 640px) { .cmp tr.us { background: color-mix(in srgb, var(--accent) 22%, var(--card)); } .cmp tr.us th, .cmp tr.us td { background: transparent; } }
+
+@media (prefers-reduced-motion: reduce) { .mark * { animation: none !important; } }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .rv [data-rv]:not(.in) { transform: none; } .rv [data-rv] { transition: opacity .7s ease var(--d, 0ms) !important; } }
+@media (max-width: 560px) { .stamp { top: auto; bottom: -26px; right: -4px; width: 80px; height: 80px; } .stamp span { font-size: 1.5rem; } }
+.card .mini { margin: 2px 0 0; padding-left: 1.2em; color: var(--ink); font-size: .96rem; display: grid; gap: 4px; }
+.card .open-btn { justify-self: start; margin-top: 6px; padding: 12px 20px; }
+.trust { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.safe { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(22px, 3vw, 32px); position: relative; overflow: hidden; }
+.safe::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--glow); }
+.safe .shield { width: 52px; height: 52px; border-radius: 16px; background: var(--glow); display: grid; place-items: center; color: #17171C; }
+.safe h3 { font-size: clamp(1.2rem, 2vw, 1.45rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.safe p { margin-top: 10px; color: var(--muted); }
+.safe ul { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.safe li { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); }
+.safe li::before { content: "\2713"; flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-bg); color: var(--ok); font: 700 .72rem/1 var(--f-body); margin-top: 2px; }
+.safe .fine { font-size: .85rem; }
+@media (max-width: 560px) { .safe { grid-template-columns: 1fr; } }
+/* setup path: one vertical list, numbered */
+.path-wrap { max-width: 820px; }
+.phase { font: 500 .78rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+.path { list-style: none; margin: 0 0 34px; padding: 0; display: grid; gap: 12px; position: relative; }
+.path li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; }
+.path .sn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font: 800 1.15rem/1 var(--f-display); background: var(--glow); color: #17171C; }
+.path.opt .sn { background: var(--sunk); color: var(--ink); border: 1.5px solid var(--line); }
+.path .sb { display: grid; gap: 6px; align-content: start; }
+.path .st { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.path h3 { font-size: clamp(1.1rem, 1.8vw, 1.25rem); font-weight: 800; letter-spacing: -0.01em; }
+.path p { color: var(--muted); }
+.path p strong { color: var(--ink); }
+.acct { display: inline-flex; align-items: center; gap: 6px; font: 500 .76rem/1 var(--f-body); padding: 5px 10px; border-radius: 999px; background: var(--sunk); color: var(--muted); border: 1px solid var(--line); }
+.acct b { color: var(--ink); font-weight: 700; }
+.path .open-btn { justify-self: start; margin-top: 6px; padding: 12px 20px; }
+@media (max-width: 560px) { .path li { grid-template-columns: 1fr; gap: 10px; padding: 18px; } .path .sn { width: 38px; height: 38px; font-size: 1rem; } }
+.phase-note { margin: -6px 0 14px; color: var(--muted); font-size: .92rem; }
+.navlinks .btn.ghost { color: var(--ink); }
+@media (max-width: 520px) { .navlinks .return-btn { display: none; } }
+.comeback { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 18px 0 34px; padding: 20px 22px; border: 1.5px dashed var(--line); border-radius: 18px; }
+.comeback h3 { font-size: 1.1rem; font-weight: 800; margin: 0 0 4px; }
+.comeback p { color: var(--muted); max-width: 52ch; margin: 0; }
+.comeback p strong { color: var(--ink); }
+.comeback .open-btn { margin-top: 0; padding: 12px 20px; }
+.guide-link{margin-top:6px;font-weight:600}
+.guide-link a{color:var(--accent-ink,var(--accent));text-decoration:underline;text-underline-offset:3px}
+</style>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg class="mark" width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+  <defs>
+    <linearGradient id="mg-nav" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF1F7A"/><stop offset="1" stop-color="#FF1F7A"/>
+    </linearGradient>
+    <linearGradient id="mw-nav" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14A39C"/><stop offset="1" stop-color="#14A39C"/>
+    </linearGradient>
+    <clipPath id="mc-nav"><rect x="0" y="0" width="64" height="64"/></clipPath>
+  </defs>
+  <g clip-path="url(#mc-nav)"><path class="mk-wave" fill="none" stroke="url(#mw-nav)" stroke-width="3.2" stroke-linecap="round" d="M-16 57c4-3.5 8-3.5 12 0s8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0"/></g>
+  <g class="mk-boat">
+    <rect x="30" y="5" width="2.6" height="40" rx="1.3" fill="#17171C" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke"/>
+    <path class="mk-jib" fill="#0E7C78" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke" d="M28.6 42C17 38 15.6 26 27.6 17.5c.4 9 .6 16.5 1 24.5z"/>
+    <path class="mk-sail" fill="url(#mg-nav)" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke" d="M34 42.5C52.5 36 55 17.5 34.6 4.5 31.8 17.5 31.8 30.5 34 42.5z"/>
+    <path class="mk-vein" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1" stroke-linecap="round" d="M35.2 8.5c2.6 11 2.6 22-.6 31"/>
+    <path fill="#17171C" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke" d="M9 45h46l-6.5 8.5h-33z"/>
+  </g>
+</svg><span class="wordmark">petalship</span></a>
+    <nav class="navlinks" aria-label="Page sections">
+      <a href="#real">Why it's different</a>
+      <a href="#features">Features</a>
+      <a href="#setup">Setup</a>
+      <a href="guide.html">Guide</a>
+      <a href="#pricing">Pricing</a>
+      <a class="btn ghost return-btn" href="https://codespaces.new/gmorag1/petalship?quickstart=1" target="_blank" rel="noopener">Open my Petalship</a>
+      <a class="btn primary" href="#setup">Start free</a>
+    </nav>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progressFill"></i></div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="motto">Of the non-coders, <em class="s">by a non-coder,</em> for the non-coders.</p>
+        <h1>Your idea is one <em class="s">sentence</em> away.</h1>
+        <p class="lede">Describe your app, tap anything to change it, and put it live on the web. All on the Claude Pro plan you already pay for.</p>
+        <div class="ctas">
+          <a class="btn primary" href="#setup">Start building, free <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="guide.html">Getting started guide</a>
+        </div>
+        <ul class="ticks">
+          <li>Free and open source</li>
+          <li>Live on the web in one click</li>
+          <li>No Terminal</li>
+        </ul>
+      </div>
+      <div class="hero-art">
+        <div class="stamp" aria-hidden="true"><div><span>$0</span><small>forever</small></div></div>
+        <div class="win" role="img" aria-label="Petalship: a chat on the left and a live preview of a yoga booking site on the right">
+          <div class="win-bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <svg class="mark" width="18" height="18" viewBox="0 0 64 64" aria-hidden="true">
+  <defs>
+    <linearGradient id="mg-win" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF1F7A"/><stop offset="1" stop-color="#FF1F7A"/>
+    </linearGradient>
+    <linearGradient id="mw-win" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14A39C"/><stop offset="1" stop-color="#14A39C"/>
+    </linearGradient>
+    <clipPath id="mc-win"><rect x="0" y="0" width="64" height="64"/></clipPath>
+  </defs>
+  <g clip-path="url(#mc-win)"><path class="mk-wave" fill="none" stroke="url(#mw-win)" stroke-width="3.2" stroke-linecap="round" d="M-16 57c4-3.5 8-3.5 12 0s8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0"/></g>
+  <g class="mk-boat">
+    <rect x="30" y="5" width="2.6" height="40" rx="1.3" fill="#17171C" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke"/>
+    <path class="mk-jib" fill="#0E7C78" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke" d="M28.6 42C17 38 15.6 26 27.6 17.5c.4 9 .6 16.5 1 24.5z"/>
+    <path class="mk-sail" fill="url(#mg-win)" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke" d="M34 42.5C52.5 36 55 17.5 34.6 4.5 31.8 17.5 31.8 30.5 34 42.5z"/>
+    <path class="mk-vein" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1" stroke-linecap="round" d="M35.2 8.5c2.6 11 2.6 22-.6 31"/>
+    <path fill="#17171C" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke" d="M9 45h46l-6.5 8.5h-33z"/>
+  </g>
+</svg><strong style="color:var(--ink)">Petalship</strong>
+            <span class="sp"></span>
+            <span class="mbtn">Undo</span><span class="mbtn">History</span><span class="mbtn">Share</span><span class="mbtn go">Go live</span>
+          </div>
+          <div class="split">
+            <div class="chat">
+              <div class="msg you">Make the class cards bigger and add a Book button to each one</div>
+              <div class="msg cl"><b>Claude</b>Done. Each class now has its own card with a Book button. Try it in the preview.</div>
+              <div class="chips"><span class="chip">Try next: add a waitlist</span><span class="chip">Show prices</span></div>
+              <div class="composer"><span>Describe a change…</span><span class="sp"></span><span>🎤</span><span>📎</span></div>
+            </div>
+            <div class="prev">
+              <div class="site">
+                <div class="sh">Guy's <em>Yoga</em></div>
+                <div class="row"><span>Mon 7:00 · Sunrise flow</span><button type="button" tabindex="-1">Book</button></div>
+                <div class="row sel"><span>Wed 18:30 · Slow stretch</span><button type="button" tabindex="-1">Book</button></div>
+                <div class="row"><span>Sat 9:00 · Strong vinyasa</span><button type="button" tabindex="-1">Book</button></div>
+              </div>
+              <div class="devs"><span class="mbtn">Phone</span><span class="mbtn">Tablet</span><span class="mbtn">Desktop</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="real" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Why it's different</span>
+        <h2>A real app. No new <em class="s">subscription</em>.</h2>
+        <p class="lede">You already pay for Claude. Petalship turns that plan into a full app builder at no extra cost, and everything it makes lives in accounts you own.</p>
+      </div>
+      <div class="stack" aria-label="How Petalship fits together">
+        <div class="top">
+          <span class="kicker">What you use</span>
+          <h3><span class="logo" aria-hidden="true"></span>Petalship</h3>
+          <p>One simple screen on top of everything. You describe your app, tap to change it and press Go live. Petalship tells Claude what to build, saves the code to GitHub, sends it to Vercel and sets up Supabase. You never touch any of them directly.</p>
+        </div>
+        <div class="pipes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="base">
+          <div><b>Claude</b><span>Writes the code</span><small>Your Pro plan</small></div>
+          <div><b>GitHub</b><span>Keeps the code</span><small>Free</small></div>
+          <div><b>Vercel</b><span>Puts it online</span><small>Free</small></div>
+          <div><b>Supabase</b><span>Saves your data</span><small>Free</small></div>
+        </div>
+        <p class="owned">Underneath: accounts you own</p>
+        <p class="vs-line">Lovable and Base44 give you the same easy screen, but they run the parts underneath for you and charge a monthly fee for it. Petalship gives you that experience on the Claude Pro plan you already pay for.</p>
+      </div>
+      <table class="roles cmp">
+        <caption class="sr-only">Petalship compared with Lovable, Base44, Claude Code on its own and a Claude artifact</caption>
+        <thead><tr><th scope="col"></th><th scope="col">Extra cost</th><th scope="col">Limits</th><th scope="col">Your code</th><th scope="col">Going live</th></tr></thead>
+        <tbody>
+          <tr class="us"><th scope="row">Petalship</th><td data-label="Extra cost">$0 on top of Claude Pro</td><td data-label="Limits">Your Claude plan's. No credits to buy</td><td data-label="Your code">In your GitHub from the first change</td><td data-label="Going live">One click, to your own Vercel</td></tr>
+          <tr><th scope="row">Lovable</th><td data-label="Extra cost">From $25/mo (Pro)</td><td data-label="Limits">Credits. Building stops when they run out</td><td data-label="Your code">GitHub sync on every plan</td><td data-label="Going live">A lovable.app address</td></tr>
+          <tr><th scope="row">Base44</th><td data-label="Extra cost">From $16/mo, billed yearly</td><td data-label="Limits">100 message credits a month on Starter</td><td data-label="Your code">GitHub sync from Builder, $40/mo billed yearly</td><td data-label="Going live">Built-in publishing</td></tr>
+          <tr><th scope="row">Claude Code alone</th><td data-label="Extra cost">$0, included in Pro</td><td data-label="Limits">Your Claude plan's</td><td data-label="Your code">Wherever you set it up</td><td data-label="Going live">You set up hosting yourself. <a href="#vs-claude-code">What Petalship adds</a></td></tr>
+          <tr><th scope="row">A Claude artifact</th><td data-label="Extra cost">$0</td><td data-label="Limits">Your Claude plan's</td><td data-label="Your code">A page inside your chat</td><td data-label="Going live">A claude.ai link, not your own site</td></tr>
+        </tbody>
+      </table>
+      <p class="checked">Prices and plans from each company's own website on November 29, 2026. They can change.</p>
+      <ol class="route" aria-label="How your app gets online">
+        <li><span>Petalship on GitHub</span></li>
+        <li><span>Your GitHub</span></li>
+        <li><span>Your Vercel</span></li>
+        <li class="end"><span>Live on the web</span></li>
+      </ol>
+      <p class="route-note">Each one connects once. After that, pressing Go live is the whole launch.</p>
+      <div class="head" id="vs-claude-code" style="margin-top:clamp(56px,8vw,96px)">
+        <span class="eyebrow">Already have Claude Code?</span>
+        <h2>Same Claude Code. <em class="s">None</em> of the setup.</h2>
+        <p class="lede">Petalship runs the same Claude Code that developers use, on your own plan. What it adds is everything around it that a non-coder would otherwise have to set up by hand.</p>
+      </div>
+      <table class="roles cmp">
+        <caption class="sr-only">What you do yourself with Claude Code alone, and what Petalship does for you</caption>
+        <thead><tr><th scope="col"></th><th scope="col">Claude Code alone</th><th scope="col">With Petalship</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Getting started</th><td data-label="Claude Code alone">Install Claude Code and the developer tools your app needs, like Node.js and Git, and usually type some commands in the Terminal</td><td data-label="With Petalship">Runs in your browser. One button and two sign-ins, nothing to install, no Terminal</td></tr>
+          <tr><th scope="row">Saving your code</th><td data-label="Claude Code alone">Make a GitHub repo and connect it yourself</td><td data-label="With Petalship">Each app gets its own private repo in your GitHub, saved as you go, with undo to any version</td></tr>
+          <tr><th scope="row">A database</th><td data-label="Claude Code alone">Make a Supabase project, copy its keys, then set up tables and security rules</td><td data-label="With Petalship">One click makes your own free Supabase database, sets up its tables with security rules turned on</td></tr>
+          <tr><th scope="row">Going live</th><td data-label="Claude Code alone">Connect Vercel, add your settings and deploy</td><td data-label="With Petalship">Connect Vercel once, then press Go live</td></tr>
+          <tr><th scope="row">Safety</th><td data-label="Claude Code alone">Up to you to spot a secret key or an open table before you publish</td><td data-label="With Petalship">Checks every publish and stops on secret keys and tables anyone could read</td></tr>
+          <tr><th scope="row">Making changes</th><td data-label="Claude Code alone">Describe changes in words</td><td data-label="With Petalship">Also tap any part of the preview, edit text in place, and compare before and after</td></tr>
+          <tr><th scope="row">Feedback</th><td data-label="Claude Code alone">Send people a screenshot or a deployed link</td><td data-label="With Petalship">A share link where friends try the app and leave comments on the part they mean</td></tr>
+        </tbody>
+      </table>
+      <p class="checked">Comfortable in the Terminal? Claude Code on its own is great. Petalship is for everyone else.</p>
+    </div>
+  </section>
+
+  <section class="band dark" id="features">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">What it does</span>
+        <h2>Say it. See it. <em class="s">Ship</em> it.</h2>
+      </div>
+      <div class="tiles">
+        <article class="tile"><span class="ic" aria-hidden="true">✦</span><h3>Talk to build</h3><p>Type or say what you want. Claude writes a short plan with you, then builds it while you watch the preview.</p></article>
+        <article class="tile"><span class="ic" aria-hidden="true">⌖</span><h3>Tap to change</h3><p>Tap any part of your app and say what to change. Don't like it? Undo takes you back to any version.</p></article>
+        <article class="tile"><span class="ic" aria-hidden="true">↑</span><h3>Go live in one click</h3><p>Press Go live and your app is on the web at a real address. Press it again whenever you change more.</p></article>
+      </div>
+      <div class="trust">
+        <div class="safe sec">
+          <span class="shield" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg></span>
+          <div>
+            <h3>Petalship checks for common security problems before you go live.</h3>
+            <ul>
+              <li>Secret keys or passwords left where anyone could find them</li>
+              <li>Data a stranger could read or change, so each person sees only their own</li>
+              <li>Runs before every Go live and once a month, with a Fix them with Claude button</li>
+            </ul>
+            <p class="fine">These checks catch common mistakes, not every one.</p>
+          </div>
+        </div>
+        <div class="safe priv">
+          <span class="shield" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/></svg></span>
+          <div>
+            <h3>Your work stays in your accounts.</h3>
+            <p>Your code lives in your GitHub, your data in your Supabase, and your live app on your Vercel. Petalship has no servers of its own, no sign-up and no tracking, so there's nothing for it to see or collect.</p>
+            <p class="fine">Claude reads what you ask it to build, under your own Claude plan. GitHub runs the computer Petalship works on.</p>
+          </div>
+        </div>
+      </div>
+      <details class="more">
+        <summary>See every feature</summary>
+        <ul>
+          <li><b>Fixes its own mistakes</b>If a change breaks the preview, Claude tries to fix it, then puts things back if it can't.</li>
+          <li><b>Sign-in and payments</b>Add user accounts with Supabase and a Stripe checkout in test mode.</li>
+          <li><b>Feedback from friends</b>Share a link, collect comments, and press Fix this on any of them.</li>
+          <li><b>Starter apps</b>Begin from a booking site, a small store or a tracker.</li>
+          <li><b>Talk, attach, record</b>Speak changes, drop in a logo or a spreadsheet, record a short video of your app.</li>
+          <li><b>Bring your own app</b>Already have one on GitHub? Add it and keep building.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="band" id="setup">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">Setup</span>
+        <h2>Your first app in <em class="s">five</em> steps.</h2>
+        <p class="lede">No Terminal and nothing to install. Everything happens in your browser, and each account below is one you own.</p>
+        <p class="guide-link"><a href="guide.html">See every screen in the getting started guide <span class="arr" aria-hidden="true">→</span></a></p>
+      </div>
+      <div class="path-wrap">
+        <p class="phase">Get started</p>
+        <ol class="path">
+          <li><span class="sn">1</span><div class="sb"><div class="st"><h3>Make a free GitHub account</h3><span class="acct"><b>GitHub</b>Free</span></div><p>Do this at github.com. GitHub gives you the free cloud computer Petalship runs on, and it's where your apps are saved.</p></div></li>
+          <li><span class="sn">2</span><div class="sb"><div class="st"><h3>Open Petalship</h3></div><p>Press the button, then press the green <strong>Create new codespace</strong> button on GitHub's page. The first start usually takes a minute or two (sometimes up to 5). Then click the big <strong>Click here to open Petalship</strong> link on the welcome screen.</p><a class="btn primary open-btn" href="https://codespaces.new/gmorag1/petalship?quickstart=1" target="_blank" rel="noopener">Open Petalship <span class="arr" aria-hidden="true">→</span></a></div></li>
+          <li><span class="sn">3</span><div class="sb"><div class="st"><h3>Sign in to Claude</h3><span class="acct"><b>Claude Pro</b>$20/mo</span></div><p>A panel opens by itself: <strong>Two sign-ins and you're ready</strong>. Start with Claude: press <strong>Authorize</strong> on Claude's page, then paste the code it shows back into Petalship. Claude is what writes your app.</p></div></li>
+          <li><span class="sn">4</span><div class="sb"><div class="st"><h3>Sign in to GitHub</h3><span class="acct"><b>GitHub</b>Free</span></div><p>Next, type the short code Petalship shows into GitHub's page and approve. This lets Petalship save your apps to your account.</p></div></li>
+          <li><span class="sn">5</span><div class="sb"><div class="st"><h3>Build your first app</h3></div><p>Type your idea on the home screen and press the round arrow. Give your app a name, press <strong>Create and plan it</strong>, read the plan, and press <strong>Yes, build it</strong>. Then keep chatting to change it.</p></div></li>
+        </ol>
+        <div class="comeback">
+          <div><h3>Coming back later?</h3><p>Press <strong>Open my Petalship</strong>, then <strong>Resume this codespace</strong> on GitHub's page, then click <strong>Click here to open Petalship</strong>. Your apps, chats and sign-ins are as you left them.</p></div>
+          <a class="btn ghost open-btn" href="https://codespaces.new/gmorag1/petalship?quickstart=1" target="_blank" rel="noopener">Open my Petalship <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+        <p class="phase">When you're ready to share it</p>
+        <p class="phase-note">These two use keys you copy and paste once. They stay in your own codespace and are never sent to Petalship.</p>
+        <ol class="path opt" start="6">
+          <li><span class="sn">6</span><div class="sb"><div class="st"><h3>Put it on the web</h3><span class="acct"><b>Vercel</b>Free</span></div><p>Sign up free at vercel.com. In <strong>Account Settings</strong>, open <strong>Tokens</strong>, make a token with no expiry date and copy it. In Petalship, open <strong>Setup</strong> in the top bar, press <strong>Connect</strong> next to Vercel and paste it. Then press <strong>Go live</strong>. If you skip this, Petalship asks the first time you press Go live.</p></div></li>
+          <li><span class="sn">7</span><div class="sb"><div class="st"><h3>Save data or add sign-in</h3><span class="acct"><b>Supabase</b>Free</span></div><p>Only if your app needs it. Make a free account at supabase.com, open <strong>Access Tokens</strong>, press <strong>Generate new token</strong> and copy it. In Petalship, open <strong>Setup</strong>, press <strong>Add</strong> next to Database and paste it. After that, Petalship makes each app's database for you.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="band dark" id="pricing">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow">What you need</span>
+        <h2>Free. <em class="s">Actually</em> free.</h2>
+        <p class="lede">Petalship costs nothing. The services it runs on are yours, and most start free.</p>
+      </div>
+      <div class="price2">
+        <div class="free-card">
+          <span class="plan-name">Petalship</span>
+          <div class="amt">$0<small>forever</small></div>
+          <ul>
+            <li>Ties Claude, GitHub, Vercel and Supabase together</li>
+            <li>Every feature</li>
+            <li>Open source</li>
+            <li>Unlimited apps</li>
+            <li>No account, ads or tracking</li>
+          </ul>
+        </div>
+        <div>
+          <table class="roles">
+            <caption class="sr-only">What each service does and what it costs</caption>
+            <thead><tr><th scope="col">Service</th><th scope="col">What it does</th><th scope="col">Cost</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Claude<span class="need-tag req">Required</span></th><td data-label="What it does">Writes and changes your app's code.</td><td class="cost" data-label="Cost">$20/mo<small>Pro plan or higher</small></td></tr>
+              <tr><th scope="row">GitHub<span class="need-tag req">Required</span></th><td data-label="What it does">Runs Petalship in your browser and keeps your code.</td><td class="cost" data-label="Cost">$0<small>about 60 hours a month</small></td></tr>
+              <tr><th scope="row">Vercel<span class="need-tag req">To go live</span></th><td data-label="What it does">Puts your app on the web.</td><td class="cost" data-label="Cost">$0<small>Hobby plan, personal use</small></td></tr>
+              <tr><th scope="row">Supabase<span class="need-tag">If your app saves data</span></th><td data-label="What it does">Your app's database and user accounts.</td><td class="cost" data-label="Cost">$0<small>2 free projects</small></td></tr>
+              <tr><th scope="row">Stripe<span class="need-tag">Optional</span></th><td data-label="What it does">Payments, in test mode.</td><td class="cost" data-label="Cost">$0</td></tr>
+            </tbody>
+          </table>
+          <div class="price-foot">
+            <p><b>$20 a month to start,</b> paid to Anthropic for Claude. Everything else starts free.</p>
+            <p><b>It's all yours:</b> code in your GitHub, data in your Supabase, site on your Vercel.</p>
+            <p><b>Easiest order:</b> make your GitHub account first, then use Continue with GitHub everywhere else.</p>
+            <p class="checked">Prices checked on each provider's own website on November 29, 2026.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="why">
+    <div class="wrap story">
+      <div class="why">
+        <div class="head">
+          <span class="eyebrow">Why I built this</span>
+          <h2>It takes effort. It doesn't take a <em class="s">degree</em>.</h2>
+        </div>
+      <div class="why-card">
+        <p class="big">I believe AI should belong to everyone, not just the people who can code.</p>
+        <p>I've always been curious, and I love taking something complicated and breaking it into simple steps anyone can follow.</p>
+        <p>Building software still takes real work. I won't pretend otherwise. But you no longer need four years of computer science, or an expert's permission, to get started. The knowledge, and now the intelligence, is at your fingertips in a way it never was before.</p>
+        <p>Petalship is my way of opening that door wider. It gives you the same Claude Code that developers use, behind a screen anyone can follow.</p>
+        <p>I'm not a coder either. If you put in the time and stay curious, you can learn it today and build it too.</p>
+        <div class="why-sign"><span class="av"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/6xaJSlACEQAAAAEAABZ/anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFllqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmE5MWNmOTNjLWQ1OGUtNGYwNy1iMjJjLTk1NWJhZTk5NjJhZgAAAAOUanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuWp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoCnWjS9WfXCV0hSjDM/sT7QAAAG1jYm9yo2lkYzpmb3JtYXRqaW1hZ2UvanBlZ2ppbnN0YW5jZUlEeCx4bXA6aWlkOmYxZDVjMTBlLWFlNTgtNDQwYi04YTBhLTY1MWQ4YzdkMjE4YmxyZWxhdGlvbnNoaXBocGFyZW50T2YAAAHianVtYgAAAEFqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmFjdGlvbnMudjIAAAAAGGMyc2jHqXudXvB8jDh+trXM888gAAABmWNib3KiZ2FjdGlvbnOComZhY3Rpb25rYzJwYS5vcGVuZWRqcGFyYW1ldGVyc6FraW5ncmVkaWVudHOBomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBVqICM9WVm2mzZDf7i+DQVzr5jVnnLrk/81Zm863cpmKRmYWN0aW9ueB1jb20uYW50aHJvcGljLmNsYXVkZS5wcm92aWRlZGpwYXJhbWV0ZXJzoXgfY29tLmFudGhyb3BpYy5vcmlnaW4tY29uZmlkZW5jZWd1bmtub3dua2Rlc2NyaXB0aW9ueGZDbGF1ZGUgcHJvdmlkZWQgdGhpcyBmaWxlIGF0IHRoZSByZXF1ZXN0IG9mIGEgdXNlciBhbmQgbWF5IGhhdmUgY3JlYXRlZCBvciBtb2RpZmllZCB0aGUgZmlsZSBjb250ZW50cy5tc29mdHdhcmVBZ2VudKFkbmFtZWZDbGF1ZGVyYWxsQWN0aW9uc0luY2x1ZGVk9QAAAMhqdW1iAAAAQGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaGFzaC5kYXRhAAAAABhjMnNoNrlEjG+mGt7NP+3Pd/ahpAAAAIBjYm9ypWNhbGdmc2hhMjU2Y3BhZE4AAAAAAAAAAAAAAAAAAGRoYXNoWCDZC51XC4sNkJ7ppmfS1zUYi070vNwLcWtgZv6nk7j5GmRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBRmbGVuZ3RoGRaLAAACPmp1bWIAAAAnanVtZGMyY2wAEQAQgAAAqgA4m3EDYzJwYS5jbGFpbS52MgAAAAIPY2JvcqVjYWxnZnNoYTI1NmlzaWduYXR1cmV4TXNlbGYjanVtYmY9L2MycGEvdXJuOmMycGE6YTkxY2Y5M2MtZDU4ZS00ZjA3LWIyMmMtOTU1YmFlOTk2MmFmL2MycGEuc2lnbmF0dXJlamluc3RhbmNlSUR4LHhtcDppaWQ6NzdiOGVhN2QtNThmYi00YzdkLWIwYWUtNzUxZmIyMzNjYTMxcmNyZWF0ZWRfYXNzZXJ0aW9uc4OiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIFWogIz1ZWbabNkN/uL4NBXOvmNWecuuT/zVmbzrdymYomN1cmx4KnNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuYWN0aW9ucy52MmRoYXNoWCD/0AyrATT9HZaXJj/vVWqV3x2+8LWgN2lt2vGVAGuB26JjdXJseClzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmhhc2guZGF0YWRoYXNoWCAmdfxkdkYhm/BYutFtcoIZb7PB0Tdqc/a906kIeT1yZHRjbGFpbV9nZW5lcmF0b3JfaW5mb6NkbmFtZW9BbnRocm9waWMgRmlsZXNndmVyc2lvbmUxLjAuMGtzcGVjVmVyc2lvbmUyLjQuMAAAEDhqdW1iAAAAKGp1bWRjMmNzABEAEIAAAKoAOJtxA2MycGEuc2lnbmF0dXJlAAAAEAhjYm9y0oRZAhKiASYYIVkCCjCCAgYwggGNoAMCAQICFEDloAruwjnQvriD+gZCBT1nVRMAMAoGCCqGSM49BAMDMEkxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMS4wLAYDVQQDEyVBbnRocm9waWMgQ29udGVudCBDcmVkZW50aWFscyBSb290IENBMB4XDTI2MDgwNzE4NDM1NloXDTI4MDgwNjE5NDM1NlowRDEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxKTAnBgNVBAMTIEFudGhyb3BpYyBDbGF1ZGUgQ29udGVudCBTaWduaW5nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEmHoKa8tQGAUU1TS9QqU5W0Tp2N3XsvlK7BfQt6YWKwEzd2R3/dzKPEUDdCjlLjp9fT+KFjRVnuZ9v0oXvTe3k6NYMFYwDgYDVR0PAQH/BAQDAgeAMBUGA1UdJQQOMAwGCisGAQQBg+heAgEwDAYDVR0TAQH/BAIwADAfBgNVHSMEGDAWgBTOUeIEgU5kWyP448TPmj6cwddcwjAKBggqhkjOPQQDAwNnADBkAjAxcx0UngF60stVjs5G4T2eiptsBk5mf9oCtfJPAUBl8qs/PEXa8+gk1/X5QJ2DVcYCMHBfXN31YapiSqYvlIWrDVDJKOvXMl+kkz37Wt0PBI8sw486Mq6JeOhT+lRR4b1HCaFjcGFkWQ2eAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" alt="Guy, smiling, in a white shirt"></span><span><b>Guy</b><small>Creator of Petalship</small></span></div>
+      </div>
+      </div>
+
+      <div class="faq" id="faq">
+        <div class="head" style="margin-bottom:16px"><span class="eyebrow">Questions</span></div>
+        <details><summary>Do I need to know how to code?</summary><p>No. You describe what you want in plain words, and Claude writes the code. You can look at it if you're curious, but you never have to.</p></details>
+        <details><summary>Do I have to copy Petalship's code into GitHub myself?</summary><p>No. The Open Petalship button does it. GitHub makes a private cloud computer for you with the code already on it, so you never download or upload anything.</p></details>
+        <details><summary>Why not just use Claude Code on its own?</summary><p>You can, if you're happy installing developer tools and using the Terminal. Petalship uses the same Claude Code, then adds what's around it: it runs in your browser, connects your GitHub, Supabase and Vercel with buttons, checks for secret keys before anything is published, and lets you tap the preview to change things. <a href="#vs-claude-code">See the side-by-side</a>.</p></details>
+        <details><summary>Do I need the Terminal or to install anything?</summary><p>No. Petalship opens in your web browser through GitHub Codespaces. Every sign-in is a button on Petalship's own screen.</p></details>
+        <details><summary>If Petalship is free, what's the catch?</summary><p>There isn't one on our side. You need a Claude plan with Claude Code: Pro at $20 a month, or Max from $100 a month if you build a lot. The free Claude plan doesn't include Claude Code.</p></details>
+        <details><summary>What happens when I hit a free limit?</summary><p>Codespaces gives free accounts 120 core-hours a month, about 60 hours on the machine Petalship uses, and simply stops when they run out unless you add a card (extra hours are $0.18). Supabase's free plan pauses a project after a week without use. Vercel's free Hobby plan is for personal projects with 100 GB of data a month; a business site should move to a paid plan. You decide whether to upgrade.</p></details>
+        <details><summary>Are my keys safe?</summary><p>Keys you paste stay on your builder's computer. They're never written into your app's code or sent to GitHub, and live payment keys are refused.</p></details>
+      </div>
+
+      <div class="closing">
+      <svg class="mark" width="150" height="150" viewBox="0 0 64 64" role="img" aria-label="Logo: a small boat with a pink petal for a sail, bobbing on a wave">
+  <defs>
+    <linearGradient id="mg-end" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF1F7A"/><stop offset="1" stop-color="#FF1F7A"/>
+    </linearGradient>
+    <linearGradient id="mw-end" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#14A39C"/><stop offset="1" stop-color="#14A39C"/>
+    </linearGradient>
+    <clipPath id="mc-end"><rect x="0" y="0" width="64" height="64"/></clipPath>
+  </defs>
+  <g clip-path="url(#mc-end)"><path class="mk-wave" fill="none" stroke="url(#mw-end)" stroke-width="3.2" stroke-linecap="round" d="M-16 57c4-3.5 8-3.5 12 0s8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0 8-3.5 12 0 8 3.5 12 0"/></g>
+  <g class="mk-boat">
+    <rect x="30" y="5" width="2.6" height="40" rx="1.3" fill="#17171C" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke"/>
+    <path class="mk-jib" fill="#0E7C78" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke" d="M28.6 42C17 38 15.6 26 27.6 17.5c.4 9 .6 16.5 1 24.5z"/>
+    <path class="mk-sail" fill="url(#mg-end)" stroke="#FFFFFF" stroke-width="1.2" paint-order="stroke" d="M34 42.5C52.5 36 55 17.5 34.6 4.5 31.8 17.5 31.8 30.5 34 42.5z"/>
+    <path class="mk-vein" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="1" stroke-linecap="round" d="M35.2 8.5c2.6 11 2.6 22-.6 31"/>
+    <path fill="#17171C" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke" d="M9 45h46l-6.5 8.5h-33z"/>
+  </g>
+</svg>
+        <h2>Tell it. <em class="s">Ship it.</em></h2>
+        <a class="btn primary" href="#setup">Start building, free <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Petalship is free, open-source software. Claude, GitHub, Supabase, Vercel, Stripe, Lovable and Base44 are trademarks of their owners. Petalship isn't made by, affiliated with or endorsed by any of them.</p>
+  </div>
+</footer>
+<script>
+(() => {
+  // Scroll progress: works whether the page scrolls itself or sits in a frame that the app scrolls.
+  const bar = document.querySelector('.progress');
+  const fill = document.getElementById('progressFill');
+  const scroller = () => {
+    const cands = [document.scrollingElement, document.documentElement, document.body];
+    return cands.find((el) => el && el.scrollHeight - el.clientHeight > 4) || null;
+  };
+  let ticking = false;
+  const paint = () => {
+    ticking = false;
+    const el = scroller();
+    if (!el) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const max = el.scrollHeight - el.clientHeight;
+    fill.style.transform = 'scaleX(' + Math.min(1, Math.max(0, el.scrollTop / max)) + ')';
+  };
+  const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
+  document.addEventListener('scroll', ask, { passive: true, capture: true });
+  addEventListener('resize', ask);
+  paint();
+
+  // Scroll reveal. The observer reports what is really on screen, also inside the Claude app,
+  // so nothing is shown early just because the frame happens to be tall.
+  if (!('IntersectionObserver' in window)) return;
+  const groups = [
+    ['.head', 'up'], ['.stack > *', 'up'], ['.cmp tbody tr', 'up'], ['.route', 'up'],
+    ['.tiles > .tile', 'up'], ['.trust > *', 'up'], ['.more', 'up'], ['.path > li', 'up'],
+    ['.free-card', 'left'], ['.price2 > div:last-child', 'right'],
+    ['.why-card', 'zoom'], ['.faq details', 'up'], ['.closing > *', 'up']
+  ];
+  const phone = matchMedia('(max-width: 760px)').matches;
+  let flip = 0;
+  const els = [];
+  for (const [sel, dir] of groups) {
+    document.querySelectorAll(sel).forEach((el) => {
+      const sibs = Array.from(el.parentElement.children).filter((c) => c.matches(sel));
+      el.dataset.rv = phone && sel !== '.head' && sel !== '.stack > *' && sel !== '.closing > *' ? (flip++ % 2 ? 'right' : 'left') : dir;
+      el.style.setProperty('--d', (Math.min(sibs.indexOf(el), 6) * 90) + 'ms');
+      els.push(el);
+    });
+  }
+  document.querySelectorAll('.step').forEach((step, i) => {
+    const copy = step.querySelector('.step-copy');
+    const pic = Array.from(step.children).find((c) => c !== copy);
+    copy.dataset.rv = i % 2 ? 'right' : 'left';
+    els.push(copy);
+    if (pic) { pic.dataset.rv = i % 2 ? 'left' : 'right'; pic.style.setProperty('--d', '120ms'); els.push(pic); }
+  });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+  document.documentElement.classList.add('rv');
+  els.forEach((el) => io.observe(el));
+})();
+</script>
+
+</body></html>

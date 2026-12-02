@@ -1,0 +1,26 @@
+name: Feedback on Petalship
+description: Tell us what worked, what broke, or what you wish Petalship did.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping make Petalship better. This page is public, so please leave out passwords, keys and personal details.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of feedback is it?
+      options:
+        - Something broke
+        - An idea
+        - Something confusing
+        - I love it
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Tell us more
+      description: What were you doing, and what happened? You can paste a screenshot here too.
+    validations:
+      required: true

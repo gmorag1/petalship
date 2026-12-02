@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* The app's look in one place. Change these and the whole app follows. */
+@theme {
+  --color-canvas: #f4efe6;   /* warm cream background */
+  --color-ink: #1b1a17;      /* near-black text */
+  --color-muted: #6b665c;    /* quiet text */
+  --color-card: #fffdf9;     /* cards and panels */
+  --color-line: #e5dfd3;     /* thin borders */
+  --color-accent: #1f7a4d;   /* the one bold colour, for main buttons and highlights */
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+}
+
+:root { color-scheme: light; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }

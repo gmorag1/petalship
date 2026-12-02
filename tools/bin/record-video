@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+// record-video /page.html SECONDS
+// Asks the builder to film a page of the running app and save it as an MP4 in the builder's Files.
+// Claude Code runs this; the builder gives each run the address and token it needs.
+const [page = '/', secondsArg = '30'] = process.argv.slice(2);
+const url = process.env.BUILDER_URL;
+const token = process.env.BUILDER_TOKEN;
+if (!url || !token) {
+  console.error('record-video only works inside Petalship.');
+  process.exit(1);
+}
+const seconds = Number(secondsArg);
+try {
+  const res = await fetch(`${url}/api/record-video`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Builder-Token': token },
+    body: JSON.stringify({ path: page, seconds }),
+  });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok || !out.ok) {
+    console.error(`No video was made: ${out.error || `the builder answered ${res.status}`}`);
+    process.exit(1);
+  }
+  const v = out.video;
+  console.log(`Made ${v.name}: a ${v.seconds}-second MP4 of ${v.page} (${v.mb} MB). The builder shows it to the owner in the chat and in Files.`);
+} catch (err) {
+  console.error(`No video was made: could not reach the builder (${err.message}).`);
+  process.exit(1);
+}

@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+// use-file ATTACHED-FILE DESTINATION
+// Copies a file the owner attached in the builder's chat (a logo, a photo, a spreadsheet) into the
+// app, for example: use-file .git/builder-attachments/123-1-logo.png public/logo.png
+// It only copies files the owner attached, only to a place inside the app, and keeps the same kind
+// of file, so it can't be used to move anything else around.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const fail = (msg) => { console.error(`Not copied: ${msg}`); process.exit(1); };
+const [from, to] = process.argv.slice(2);
+if (!from || !to) fail('use it as: use-file ATTACHED-FILE DESTINATION (for example public/logo.png).');
+
+let root = process.cwd();
+while (!fs.existsSync(path.join(root, '.git')) && path.dirname(root) !== root) root = path.dirname(root);
+if (!fs.existsSync(path.join(root, '.git'))) fail('run it inside the app\'s folder.');
+const attachments = fs.realpathSync(path.join(root, '.git', 'builder-attachments'));
+
+let source;
+try { source = fs.realpathSync(path.resolve(from)); } catch { fail(`there is no attached file at ${from}.`); }
+if (path.dirname(source) !== attachments || !fs.statSync(source).isFile()) fail('only files the owner attached in the chat can be copied.');
+
+const rel = path.normalize(to).replace(/^(\.\/)+/, '');
+if (path.isAbsolute(rel) || rel.startsWith('..') || rel.length > 160) fail('the destination must be a path inside the app, like public/logo.png.');
+const parts = rel.split(/[\\/]/);
+if (parts.some((p) => !p || p.startsWith('.')) || parts[0] === 'node_modules') fail('the destination can\'t be a hidden file or folder, or inside node_modules.');
+const ext = (f) => path.extname(f).toLowerCase().replace('.jpeg', '.jpg');
+if (ext(source) !== ext(rel)) fail(`keep the same kind of file (${ext(source)}).`);
+
+const dest = path.join(root, rel);
+fs.mkdirSync(path.dirname(dest), { recursive: true });
+// Never follow a link that points somewhere else.
+const destDir = fs.realpathSync(path.dirname(dest));
+if (destDir !== root && !destDir.startsWith(`${root}${path.sep}`)) fail('the destination must be inside the app.');
+if (fs.existsSync(dest) && fs.lstatSync(dest).isSymbolicLink()) fail('the destination is a link.');
+fs.copyFileSync(source, dest);
+console.log(`Copied the attached file to ${rel}.`);

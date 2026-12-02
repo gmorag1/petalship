@@ -1,0 +1,11 @@
+# Opens a pull request when a package the builder uses gets a fix, so known flaws don't linger.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
