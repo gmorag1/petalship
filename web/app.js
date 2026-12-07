@@ -1016,6 +1016,20 @@ function bubble(role, text, extra = {}) {
   }
   const c = costLine(extra.cost, extra.share);
   if (c) div.append(c);
+  // Restore data: puts a table back the way it was before a change Petalship saved a copy for.
+  const saved = Array.isArray(extra.backups) ? extra.backups : [];
+  for (const b of saved) {
+    const r = document.createElement('button');
+    r.type = 'button';
+    r.className = 'ghost small guide-link';
+    r.textContent = saved.length === 1 ? 'Restore data' : `Restore ${b.table}`;
+    r.addEventListener('click', () => {
+      if (busy) return;
+      if (!window.confirm(`Put ${b.table} back the way it was before this change?\n\nFields and rows the change deleted come back, and changed values go back to what they were. Anything added since stays.`)) return;
+      runAction('/api/database/restore', { id: b.id });
+    });
+    div.append(r);
+  }
   if (extra.url && /^https?:\/\//i.test(extra.url)) {
     const a = document.createElement('a');
     a.href = extra.url; a.target = '_blank'; a.rel = 'noopener';
@@ -1331,6 +1345,58 @@ function interruptedCard(cut) {
   log.scrollTop = log.scrollHeight;
 }
 
+// A database change that would delete, rename or reshape data the app already holds waits here
+// for your OK. Go ahead saves a copy of those tables first, then makes the change; Cancel leaves
+// the database as it is.
+function dbConfirmCard(confirm) {
+  for (const old of document.querySelectorAll('.db-card')) old.remove();
+  if (!confirm || !confirm.hash) return;
+  const div = document.createElement('div');
+  div.className = 'msg builder plan-card db-card';
+  const head = document.createElement('div');
+  head.className = 'who';
+  head.textContent = 'This change touches your data';
+  div.append(head);
+  const changes = Array.isArray(confirm.changes) ? confirm.changes : [];
+  if (changes.length === 1) {
+    const p = document.createElement('p');
+    p.textContent = `It ${changes[0]}.`;
+    div.append(p);
+  } else {
+    const p = document.createElement('p');
+    p.textContent = 'It:';
+    const ul = document.createElement('ul');
+    for (const c of changes) { const li = document.createElement('li'); li.textContent = c; ul.append(li); }
+    div.append(p, ul);
+  }
+  const tables = Array.isArray(confirm.tables) ? confirm.tables : [];
+  const names = tables.length < 2 ? tables.join('') : `${tables.slice(0, -1).join(', ')} and ${tables.at(-1)}`;
+  const safe = document.createElement('p');
+  safe.textContent = `If you go ahead, I'll save a copy of ${names} first, so Restore data can put ${tables.length === 1 ? 'it' : 'them'} back. Cancel leaves your data as it is.`;
+  div.append(safe);
+  const row = document.createElement('div');
+  row.className = 'plan-actions';
+  const go = document.createElement('button');
+  go.type = 'button';
+  go.className = 'primary';
+  go.textContent = 'Go ahead';
+  const no = document.createElement('button');
+  no.type = 'button';
+  no.className = 'ghost';
+  no.textContent = 'Cancel';
+  const act = (path, body) => {
+    if (busy) return;
+    div.remove();
+    runAction(path, body);
+  };
+  go.addEventListener('click', () => act('/api/database/confirm', { hash: confirm.hash }));
+  no.addEventListener('click', () => act('/api/database/cancel', {}));
+  row.append(go, no);
+  div.append(row);
+  log.append(div);
+  log.scrollTop = log.scrollHeight;
+}
+
 // An error that needs the person: the reason, numbered steps, and a button to the right page.
 function guideBubble(ev) {
   const steps = Array.isArray(ev.steps) ? ev.steps : [];
@@ -1372,9 +1438,14 @@ function handle(ev, activity) {
       if (ev.vercel) { liveUrl = ev.url; hosting.wentLive = true; $('domainBtn').hidden = false; }
       break;
     case 'security': onSecurity(ev); break;
-    case 'error': guideBubble(ev); if (ev.parts) { partsRolling = false; setParts(ev.parts); } break;
+    case 'error':
+      if (ev.confirm) dbConfirmCard(ev.confirm); else guideBubble(ev);
+      if (ev.parts) { partsRolling = false; setParts(ev.parts); }
+      break;
+    case 'database-confirm': dbConfirmCard(ev.confirm); break;
     case 'database':
-      if (ev.ok && ev.ran && ev.ran.length) bubble('builder', `Your database is set up (${ev.ran.length === 1 ? '1 change' : `${ev.ran.length} changes`}).`, { kind: 'restored' });
+      if (ev.ok && ev.text) { bubble('builder', ev.text, { kind: 'restored', backups: ev.backups }); reloadPreview(); }
+      else if (ev.ok && ev.ran && ev.ran.length) bubble('builder', `Your database is set up (${ev.ran.length === 1 ? '1 change' : `${ev.ran.length} changes`}).`, { kind: 'restored' });
       else if (ev.ok && ev.skipped === 'no setup files') bubble('builder', 'Your database is connected. It has no tables yet; they get made as Claude builds the parts that need them.', { kind: 'restored' });
       else if (ev.ok) bubble('builder', 'Your database is up to date.', { kind: 'restored' });
       else guideBubble({ text: ev.text, steps: ev.steps, link: ev.link });
@@ -2967,6 +3038,7 @@ function setChatWidth(px, save = true) {
   if (s) loadShare();
   if (s && s.status === 'closed') await runAction('/api/open');
   if (s && s.interrupted && !busy) interruptedCard(s.interrupted);
+  if (s && s.dbConfirm && !busy) dbConfirmCard(s.dbConfirm);
   // A brand-new app: ask Claude for its one-page plan as soon as its preview is open.
   let first = null;
   try { first = JSON.parse(sessionStorage.getItem('builder.firstRequest') || 'null'); sessionStorage.removeItem('builder.firstRequest'); } catch { /* none */ }

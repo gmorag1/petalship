@@ -21,6 +21,7 @@ import { exportZip } from './export.js';
 import { MAX_SECONDS, convertToMp4, defaultLaunch, recordVideo } from './video.js';
 
 const MAX_MESSAGES = 200;
+const MAX_BACKUPS = 10; // saved copies of tables this app remembers, for Restore data
 
 // Three tap-to-try ideas after each change. Claude ends its summary with an "Ideas:" line; the
 // builder takes that line off the summary and shows each idea as a button. If Claude gave none,
@@ -869,17 +870,22 @@ export function createProject({ config, store }) {
         const videos = takeVideos();
         // A change to the app's data: set up its tables now, so the preview works with them.
         let dbNote = '';
+        let dbConfirm = null;
         if (version && stepFiles.some((f) => /^supabase\/migrations\/.*\.sql$/i.test(f))) {
           try {
             const r = await setupDatabase(emit);
             if (r.ran.length) dbNote = `\n\nI also set up ${r.ran.length === 1 ? 'the new table' : `${r.ran.length} database changes`} in your Supabase database.`;
           } catch (err) {
             update((p) => { p.dbSetupError = err.message; });
-            dbNote = `\n\nThe database part of this change isn't set up yet. ${err.message}`;
+            dbConfirm = err.confirm || null;
+            dbNote = dbConfirm
+              ? '\n\nThis change also touches data already in your database, so I haven\'t made that part yet. It needs your OK, just below.'
+              : `\n\nThe database part of this change isn't set up yet. ${err.message}`;
           }
         }
         addMessage({ role: 'claude', text: summary + dbNote, files: stepFiles, version: n, cost, share, videos, ideas, compare });
         emit({ type: 'done', text: summary + dbNote, files: stepFiles, version: n, cost, share, videos, ideas, compare, parts: partsState() });
+        if (dbConfirm) emit({ type: 'database-confirm', confirm: dbConfirm });
       } finally {
         update((p) => { if (!closing) delete p.running; if (p.status === 'working') p.status = 'ready'; });
       }
@@ -1058,19 +1064,36 @@ export function createProject({ config, store }) {
   // Sends what is now on the live branch to Vercel and waits for the live site.
   // Runs the app's new database setup files (supabase/migrations) against its own Supabase
   // database. Skipped when the app has no database connected or no setup files yet.
-  async function setupDatabase(emit = () => {}) {
+  // The app's database and a way to reach it with your Supabase access token.
+  function appDatabase() {
     const url = config.project.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!url || !sandbox) return { ran: [], skipped: 'no database' };
-    const files = migrationFiles(workdir());
-    if (!files.length) return { ran: [], skipped: 'no setup files' };
     const token = config.supabaseStore ? config.supabaseStore.token() : '';
-    if (!token) {
+    if (url && !token) {
       throw Object.assign(new Error('Your app keeps data in Supabase, but Petalship can\'t set up its tables until your Supabase account is connected. It takes a minute, once:'), GUIDES.token, { needs: 'supabase' });
     }
-    const db = config.dbSetupFactory ? config.dbSetupFactory(token) : createDbSetup({ token });
-    const ran = await db.migrate({ url, files, emit });
-    update((p) => { p.dbSetupAt = new Date().toISOString(); p.dbSetupError = null; });
-    return { ran };
+    return { url, db: url ? (config.dbSetupFactory ? config.dbSetupFactory(token) : createDbSetup({ token })) : null };
+  }
+  // A change that would delete, rename or reshape data already in the database waits for your
+  // OK (p.dbConfirm, shown as a card with Go ahead and Cancel). approved holds the OKs given.
+  async function setupDatabase(emit = () => {}, { approved = [], from = 'build' } = {}) {
+    if (!config.project.env.NEXT_PUBLIC_SUPABASE_URL || !sandbox) return { ran: [], skipped: 'no database', backups: [] };
+    const files = migrationFiles(workdir());
+    if (!files.length) return { ran: [], skipped: 'no setup files', backups: [] };
+    const { url, db } = appDatabase();
+    const backups = [];
+    const keepBackups = () => {
+      if (backups.length) update((p) => { p.dbBackups = [...(p.dbBackups || []), ...backups].slice(-MAX_BACKUPS); });
+    };
+    try {
+      const ran = await db.migrate({ url, files, emit, approved, onBackup: (b) => backups.push(...b) });
+      keepBackups();
+      update((p) => { p.dbSetupAt = new Date().toISOString(); p.dbSetupError = null; delete p.dbConfirm; });
+      return { ran, backups };
+    } catch (err) {
+      keepBackups();
+      if (err.confirm) update((p) => { p.dbConfirm = { ...err.confirm, from }; });
+      throw Object.assign(err, { backups });
+    }
   }
   async function setupDatabaseNow(emit) {
     return withLock(async () => {
@@ -1084,10 +1107,77 @@ export function createProject({ config, store }) {
       }
     });
   }
+  const savedWords = (backups) => {
+    const names = [...new Set(backups.map((b) => b.table))];
+    const joined = names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+    return { names: joined, it: names.length === 1 ? 'it' : 'them' };
+  };
+  // Go ahead: save a copy of each table the change touches, then make the change.
+  async function confirmDatabase(emit, hash) {
+    if (!sandbox || proj().status !== 'ready') await open(emit);
+    return withLock(async () => {
+      const waiting = proj().dbConfirm;
+      if (!waiting || waiting.hash !== String(hash || '')) throw new Error('That question is out of date, so nothing in your database changed.');
+      const tell = (backups, extra = '') => {
+        if (!backups.length) return;
+        const w = savedWords(backups);
+        const text = `Done. I saved a copy of ${w.names} first. If anything looks wrong, press Restore data to put ${w.it} back the way ${w.it === 'it' ? 'it was' : 'they were'}.${extra}`;
+        addMessage({ role: 'builder', text, kind: 'restored', backups });
+        emit({ type: 'database', ok: true, text, backups });
+      };
+      try {
+        const r = await setupDatabase(emit, { approved: [waiting.hash], from: waiting.from });
+        const live = waiting.from === 'live' ? ' Press Go live again to put the change online.' : '';
+        if (r.backups.length) tell(r.backups, live);
+        else {
+          const text = `Done. Your database is up to date.${live}`;
+          addMessage({ role: 'builder', text, kind: 'restored' });
+          emit({ type: 'database', ok: true, text });
+        }
+      } catch (err) {
+        tell(err.backups || []);
+        throw err;
+      }
+    });
+  }
+  // Cancel: leave the database as it is. When the change that needs it is the latest one, take
+  // that change back too, so the preview and the database match again.
+  async function cancelDatabase(emit) {
+    if (!sandbox || proj().status !== 'ready') await open(emit);
+    return withLock(async () => {
+      const waiting = proj().dbConfirm;
+      update((p) => { delete p.dbConfirm; p.dbSetupError = null; });
+      const vs = proj().versions;
+      const has = async (v) => Boolean(v) && (await listFiles(v.sha)).has(`supabase/migrations/${waiting && waiting.file}`);
+      let text;
+      if (waiting && vs.length > 1 && await has(vs.at(-1)) && !(await has(vs.at(-2)))) {
+        await goTo(vs.at(-2), emit, 'undo');
+        text = 'Nothing in your database changed, and I took back the change that needed it. If you still want it, ask for it in a way that keeps your data, for example by adding a new field and keeping the old one.';
+      } else {
+        text = 'Nothing in your database changed. The change that needs it is still in the app, so parts of the preview may not work until you ask me to do it in a way that keeps your data, or go back to an earlier version in History.';
+      }
+      addMessage({ role: 'builder', text, kind: 'restored' });
+      emit({ type: 'database', ok: true, text });
+    });
+  }
+  // Restore data: put a saved copy of a table back. Rows added since the copy stay.
+  async function restoreData(emit, id) {
+    return withLock(async () => {
+      const saved = (proj().dbBackups || []).find((b) => b.id === Number(id));
+      if (!saved) throw new Error('That saved copy is no longer in this app\'s list.');
+      const { url, db } = appDatabase();
+      if (!db) throw new Error('Connect the app\'s database first.');
+      emit({ type: 'activity', text: `Putting ${saved.table} back` });
+      await db.restoreBackup({ url, id: saved.id });
+      const text = `I put ${saved.table} back the way it was before the change. Anything added since is still there. If the app now shows errors, press Undo to take back the code change too.`;
+      addMessage({ role: 'builder', text, kind: 'restored' });
+      emit({ type: 'database', ok: true, text });
+    });
+  }
 
   async function deployToVercel(emit) {
     // The live site needs its tables in place before people use it.
-    await setupDatabase(emit);
+    await setupDatabase(emit, { from: 'live' });
     const vercel = vercelFor();
     emit({ type: 'activity', text: 'Getting your Vercel project ready' });
     const name = vercelName(config.project.repo);
@@ -1235,6 +1325,7 @@ export function createProject({ config, store }) {
       host: config.project.host || '', domain: config.project.domain || '', wentLive: Boolean(config.project.vercelProjectId),
       files: listMadeFiles(),
       parts: partsState(),
+      dbConfirm: p.dbConfirm || null,
       interrupted: p.interrupted ? { text: String(p.interrupted.display || p.interrupted.text).slice(0, 300), stoppedAt: p.interrupted.stoppedAt } : null,
       security: (() => { const s = securityState(); return { at: s.at || null, counts: s.counts || null, due: s.due, never: Boolean(s.never), wentPublic: Boolean(p.liveAt || p.prUrl || config.project.vercelProjectId) }; })(),
     };
@@ -1249,7 +1340,7 @@ export function createProject({ config, store }) {
     });
   }
 
-  return { skipPart, carryOnParts, exportCode, setupDatabase: setupDatabaseNow, shotFile: (id) => (shots.has(id) ? shots.file(id) : null), isBusy: () => busy, appPort: () => port, restartPreview, setDomain, checkDomain, open, chat, publish, checkSecurity, securityState, goLive, startFresh, restore, undo, stop, resume, dropInterrupted, record, look, incomingFile, saveRecording, videoFile, deleteFile, publicState, close: async () => {
+  return { skipPart, carryOnParts, exportCode, setupDatabase: setupDatabaseNow, confirmDatabase, cancelDatabase, restoreData, shotFile: (id) => (shots.has(id) ? shots.file(id) : null), isBusy: () => busy, appPort: () => port, restartPreview, setDomain, checkDomain, open, chat, publish, checkSecurity, securityState, goLive, startFresh, restore, undo, stop, resume, dropInterrupted, record, look, incomingFile, saveRecording, videoFile, deleteFile, publicState, close: async () => {
     closing = true;
     if (busy && sandbox) await stopAgent(sandbox).catch(() => {});
     if (proxy) proxy.close();

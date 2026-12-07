@@ -32,13 +32,26 @@ to go to GitHub and stops if it finds:
 - a Supabase table without row level security, or a rule that lets anyone change or delete data
 
 **New apps start safe.** Claude is told to keep keys out of the code, to use only Supabase's public
-key, and to turn on row level security for every table.
+key, to turn on row level security for every table, and to change the database by adding things
+rather than renaming or deleting them.
+
+**Your data is not changed behind your back.** Before Petalship runs a database change that would
+delete, rename or reshape data already in the app (dropping a table or field, renaming one, changing
+its type, emptying a table, or deleting or rewriting rows), it shows what would change and how many
+rows it reaches, and waits for Go ahead. It then copies each table it touches into a
+`petalship_backup` schema in the same database, with row level security on and no access for the
+app's public key, keeps the newest 3 copies of each table, and offers Restore data. Cancel leaves the
+database as it is. The free Supabase plan has no backups of its own, so these copies are the only
+ones unless you make your own.
 
 ## What it can't do
 
 - Anything running in your codespace or on your laptop runs as you, so a harmful package could still
   read files on that computer. That is true of any computer you write code on. Add packages you trust.
 - The safety check catches common mistakes, not every one. Review a pull request before you merge it.
+- The data check reads the database change itself. A change hidden inside a function that runs later,
+  or data deleted by the app's own code, is not caught. Restore data puts back the copy saved before
+  the change; it can't bring back anything older than the newest 3 copies.
 - Don't make the builder's port public, and don't share its "another browser" link.
 
 ## Reporting a problem

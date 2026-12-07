@@ -83,6 +83,9 @@ compared with Claudable (checked November 2026):
 - **Undo and full history:** every change is saved and you can go back to any of them.
 - **Bring your own app:** open an app you already have on GitHub, not only new ones.
 - **A safety check before publishing:** stops on secret keys and database tables anyone could read.
+- **Safe changes to real data:** before a change would delete, rename or reshape data your app
+  already holds, it says what would change ("deletes the phone field from all 50 bookings") and
+  waits for Go ahead. Then it saves a copy of those tables first, and **Restore data** puts them back.
 - **Videos:** ask for a walkthrough and Claude makes an MP4 of your app.
 
 ## How it works, in one minute
@@ -94,7 +97,10 @@ compared with Claudable (checked November 2026):
   is kept in your browser so the preview works straight away.
 - **＋ Add:** one click adds a database, sign-in (email and password, or an emailed link) or payments
   (Stripe Checkout in test mode, so no real money moves). For a database, connect your Supabase
-  account once and the builder makes your app its own free database and sets up its tables. Sign-in
+  account once and the builder makes your app its own free database and sets up its tables. Later
+  changes to the database run by themselves when they only add things. One that would delete, rename
+  or reshape data the app already holds waits for your OK, and a copy of those tables is saved first
+  (in the same database, in a `petalship_backup` schema the app can't reach). Sign-in
   needs a database; payments need your Stripe test keys. Keys stay in a file
   on this computer that only you can read, never in your code or on GitHub, and Claude Code is not
   allowed to open it. Admin keys and live Stripe keys are refused.

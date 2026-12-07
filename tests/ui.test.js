@@ -66,7 +66,7 @@ async function loadPage(pageUrl = `${base}/`, previewPing = null, opts = {}) {
   if (!opts.home) w.sessionStorage.setItem('ps.view', 'builder');
   const js = fs.readFileSync(path.join(root, 'web/app.js'), 'utf8');
   // A small window into the page's own state, for the checks below.
-  w.eval(`${js}\n;window.__t = { get busy() { return busy; }, set versions(v) { versions = v; }, setMode };`);
+  w.eval(`${js}\n;window.__t = { get busy() { return busy; }, set versions(v) { versions = v; }, setMode, dbConfirmCard, bubble };`);
   await waitFor(() => !w.__t.busy && $('status').dataset.state === 'ready', 60000, 'the preview to open');
 }
 
@@ -438,4 +438,42 @@ test('in a codespace, the preview signs in through a small window and the builde
   assert.ok($('previewConnect').hidden);
   assert.ok(popup.closed, 'the small window is closed for you');
   assert.ok(!pageErrors.slice(errorsBefore).some((e) => /navigation/i.test(e)), 'the builder tab never navigated away');
+});
+
+test('a database change that would lose data shows Go ahead and Cancel, and a saved copy gets Restore data', { skip }, async () => {
+  const real = w.fetch;
+  const sent = [];
+  w.fetch = (u, opts) => {
+    if (!String(u).startsWith('/api/database/')) return real(u, opts);
+    sent.push({ path: String(u), body: JSON.parse(opts.body) });
+    return Promise.resolve(new Response('{"type":"database","ok":true,"text":"Done."}\n', { headers: { 'Content-Type': 'application/x-ndjson' } }));
+  };
+  try {
+    w.__t.dbConfirmCard({ hash: 'abc123', changes: ['deletes the "phone" field from all 50 rows in bookings'], tables: ['bookings'] });
+    const card = d.querySelector('.db-card');
+    assert.match(text(card), /This change touches your data/);
+    assert.match(text(card), /It deletes the "phone" field from all 50 rows in bookings\./);
+    assert.match(text(card), /I'll save a copy of bookings first, so Restore data can put it back\. Cancel leaves your data as it is\./);
+    const [go, no] = card.querySelectorAll('button');
+    assert.deepEqual([go.textContent, no.textContent], ['Go ahead', 'Cancel']);
+    click(go);
+    await idle();
+    assert.deepEqual(sent.at(-1), { path: '/api/database/confirm', body: { hash: 'abc123' } });
+    assert.equal(d.querySelector('.db-card'), null, 'the card goes once answered');
+
+    w.__t.dbConfirmCard({ hash: 'def456', changes: ['empties logs (all 5 rows)', 'deletes the bookings table and the 50 rows in it'], tables: ['logs', 'bookings'] });
+    assert.equal(d.querySelectorAll('.db-card li').length, 2);
+    click([...d.querySelectorAll('.db-card button')].find((b) => b.textContent === 'Cancel'));
+    await idle();
+    assert.equal(sent.at(-1).path, '/api/database/cancel');
+
+    w.__t.bubble('builder', 'Done. I saved a copy of bookings first.', { kind: 'restored', backups: [{ id: 4, table: 'bookings', rows: 50 }] });
+    const restore = [...last().querySelectorAll('button')].find((b) => b.textContent === 'Restore data');
+    assert.ok(restore);
+    click(restore);
+    await idle();
+    assert.deepEqual(sent.at(-1), { path: '/api/database/restore', body: { id: 4 } });
+  } finally {
+    w.fetch = real;
+  }
 });

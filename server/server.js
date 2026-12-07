@@ -98,7 +98,7 @@ export function createBuilderServer(config = loadConfig()) {
       noteInUse(ev.type === 'activity' ? ev.text : null);
       try { res.write(`${JSON.stringify(ev)}\n`); } catch { /* page closed */ }
     };
-    try { await action(emit); } catch (err) { emit({ type: 'error', text: err.message, steps: err.steps, link: err.link, needs: err.needs }); }
+    try { await action(emit); } catch (err) { emit({ type: 'error', text: err.message, steps: err.steps, link: err.link, needs: err.needs, confirm: err.confirm }); }
     res.end();
   };
 
@@ -254,7 +254,7 @@ export function createBuilderServer(config = loadConfig()) {
             emit({ type: 'keys', keys: summary });
             // With the Supabase token in, set up the app's tables in the database just connected.
             if (body.kind === 'database' && !body.remove && config.supabaseStore.token()) {
-              await project.setupDatabase(emit).catch((err) => emit({ type: 'database', ok: false, text: err.message }));
+              await project.setupDatabase(emit).catch((err) => emit(err.confirm ? { type: 'database-confirm', confirm: err.confirm } : { type: 'database', ok: false, text: err.message }));
             }
           });
         }
@@ -271,7 +271,7 @@ export function createBuilderServer(config = loadConfig()) {
             const summary = projects.setKeys('database', { url: made.url, key: made.key });
             await project.restartPreview(emit);
             emit({ type: 'keys', keys: summary });
-            const r = await project.setupDatabase(emit).catch((err) => { emit({ type: 'database', ok: false, text: err.message }); return null; });
+            const r = await project.setupDatabase(emit).catch((err) => { emit(err.confirm ? { type: 'database-confirm', confirm: err.confirm } : { type: 'database', ok: false, text: err.message }); return null; });
             emit({ type: 'done', text: `Your app now has its own database${r && r.ran.length ? ', with its tables set up' : ''}.` });
           });
         }
@@ -284,6 +284,16 @@ export function createBuilderServer(config = loadConfig()) {
           } catch (err) { return json(res, 400, { error: err.message }); }
         }
         case 'POST /api/database/setup': return streamAction(res, async (emit) => { await project.setupDatabase(emit); });
+        // Your answer to "this change touches data already in your database".
+        case 'POST /api/database/confirm': {
+          const body = await readBody(req);
+          return streamAction(res, (emit) => project.confirmDatabase(emit, body.hash));
+        }
+        case 'POST /api/database/cancel': return streamAction(res, (emit) => project.cancelDatabase(emit));
+        case 'POST /api/database/restore': {
+          const body = await readBody(req);
+          return streamAction(res, (emit) => project.restoreData(emit, body.id));
+        }
         case 'POST /api/add': {
           const body = await readBody(req);
           const request = ADD_REQUESTS[body.what];

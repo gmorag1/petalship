@@ -17,6 +17,14 @@ This app was started in Petalship. Its owner is not technical and talks to you i
   that already ran: add a new one instead. Each app has its own Supabase project, so tables go in
   the `public` schema with plain names. Turn on row level security for every table and add
   policies that match who should see what.
+- The database may already hold real data, like customers' bookings. Change it by adding, never
+  by taking away: add a new table or column instead of renaming or dropping one, keep old
+  columns even when the app stops using them, and never `delete`, `truncate` or bulk `update`
+  existing rows unless the owner asked for exactly that. To "rename" a field, add the new column,
+  copy the values across in the same migration, and leave the old one. Before a migration that
+  drops, renames or changes the type of anything, or deletes or rewrites rows, Petalship shows the
+  owner what it would do to how many rows and waits for their OK, saving a copy of those tables
+  first (in the `petalship_backup` schema; never touch it).
 - Never put secret keys in the code. The only Supabase settings the app needs are the public
   ones in `lib/supabase.js`. Never use Supabase's service_role (admin) key in the app.
 - Safe database rules, always:

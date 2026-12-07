@@ -6,6 +6,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { backupSql, describeChange, listBackupsSql, restoreSql, riskyChanges, rowCountSql } from './datasafety.js';
 
 export const SUPABASE_FILE = 'supabase.json';
 
@@ -88,6 +89,10 @@ export const migrationFiles = (dir) => {
 };
 
 const sqlText = (s) => `'${String(s).replace(/'/g, "''")}'`;
+// Names one exact version of a setup file, so an OK given for it never covers a later edit.
+export const fileHash = (f) => crypto.createHash('sha256').update(`${f.name}\n${f.sql}`).digest('hex').slice(0, 16);
+const listWords = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
+const plainTable = (t) => (t.schema === 'public' ? t.table : `${t.schema}.${t.table}`);
 
 export function createDbSetup({ token, fetchImpl = fetch }) {
   async function call(method, p, body) {
@@ -164,7 +169,11 @@ export function createDbSetup({ token, fetchImpl = fetch }) {
     async projects() { return (await call('GET', '/v1/projects')) || []; },
     query,
     // Runs the migrations that have not run yet. Returns the names it ran.
-    async migrate({ url, files, emit = () => {} }) {
+    // A file that would delete, rename or reshape data the app already holds is not run until
+    // you say so: Petalship stops and asks, naming what would change and how many rows it
+    // reaches. Once you say go ahead (its fileHash is in approved), it first saves a copy of each
+    // table it touches (see datasafety.js), then runs.
+    async migrate({ url, files, emit = () => {}, approved = [], onBackup = () => {} }) {
       const ref = projectRef(url);
       if (!ref) throw new Error('Connect the app\'s database first.');
       if (!files.length) return [];
@@ -172,8 +181,35 @@ export function createDbSetup({ token, fetchImpl = fetch }) {
       const rows = (await query(ref, 'select name from public.petalship_migrations')) || [];
       const done = new Set(rows.map((r) => r.name));
       const ran = [];
+      const reload = () => (ran.length ? query(ref, "notify pgrst, 'reload schema';").catch(() => {}) : null);
       for (const f of files) {
         if (done.has(f.name)) continue;
+        const risky = riskyChanges(f.sql);
+        if (risky.length) {
+          const counts = (await query(ref, rowCountSql(risky))) || [];
+          const held = (c) => counts.filter((r) => r.schema === c.schema && (!c.table || r.table === c.table) && Number(r.rows) > 0);
+          const atRisk = risky.map((c) => ({ ...c, rows: held(c).reduce((n, r) => n + Number(r.rows), 0) })).filter((c) => c.rows > 0);
+          if (atRisk.length) {
+            const tables = [];
+            for (const c of atRisk) for (const r of held(c)) if (!tables.some((t) => t.schema === r.schema && t.table === r.table)) tables.push({ schema: r.schema, table: r.table });
+            const hash = fileHash(f);
+            if (!approved.includes(hash)) {
+              await reload();
+              const said = atRisk.map((c) => describeChange(c, c.rows));
+              const what = said.length === 1 ? `This change ${said[0]}.` : `This change:\n${said.map((x) => `- ${x[0].toUpperCase()}${x.slice(1)}`).join('\n')}`;
+              const text = `Before I change your database, I need your OK. ${what}\n\nIf you go ahead, I'll save a copy of ${listWords(tables.map(plainTable))} first, so Restore data can put it back.`;
+              throw Object.assign(new Error(text), { ran, confirm: { file: f.name, hash, changes: said, tables: tables.map(plainTable), text } });
+            }
+            emit({ type: 'activity', text: `Saving a copy of ${listWords(tables.map(plainTable))} first` });
+            const stamp = `${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}_${crypto.randomBytes(2).toString('hex')}`;
+            try {
+              const saved = (await query(ref, backupSql({ tables, file: f.name, stamp }))) || [];
+              onBackup(saved.map((b) => ({ id: Number(b.id), table: plainTable(b), rows: Number(b.rows), at: b.at, file: f.name })));
+            } catch (err) {
+              throw Object.assign(new Error(`I stopped before changing your database, because saving a copy of ${listWords(tables.map(plainTable))} did not work: ${err.message}`), { file: f.name, ran, needs: err.needs, steps: err.steps, link: err.link });
+            }
+          }
+        }
         emit({ type: 'activity', text: `Setting up the database: ${f.name.replace(/\.sql$/i, '').replace(/^\d+_?/, '').replace(/_/g, ' ') || f.name}` });
         // One request, so the file and its record either both happen or neither does.
         try {
@@ -184,8 +220,26 @@ export function createDbSetup({ token, fetchImpl = fetch }) {
         ran.push(f.name);
       }
       // So the database's web address notices new tables at once.
-      if (ran.length) await query(ref, "notify pgrst, 'reload schema';").catch(() => {});
+      await reload();
       return ran;
+    },
+    // The saved copies of tables, newest first.
+    async backups({ url }) {
+      const ref = projectRef(url);
+      if (!ref) throw new Error('Connect the app\'s database first.');
+      const there = (await query(ref, "select to_regclass('petalship_backup.saved') is not null as ok")) || [];
+      if (!there.length || !there[0].ok) return [];
+      return ((await query(ref, listBackupsSql)) || []).map((b) => ({ id: Number(b.id), table: plainTable(b), rows: Number(b.rows), at: b.at, file: b.file }));
+    },
+    // Puts a saved copy of a table back (see restoreSql in datasafety.js).
+    async restoreBackup({ url, id }) {
+      const ref = projectRef(url);
+      if (!ref) throw new Error('Connect the app\'s database first.');
+      try {
+        await query(ref, restoreSql(id));
+      } catch (err) {
+        throw Object.assign(new Error(`I couldn't put the saved copy back: ${err.message}`), { needs: err.needs, steps: err.steps, link: err.link });
+      }
     },
   };
 }

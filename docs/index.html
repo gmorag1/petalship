@@ -725,6 +725,7 @@ section.band { padding-block: clamp(56px, 7vw, 100px); }
         <summary>See every feature</summary>
         <ul>
           <li><b>Fixes its own mistakes</b>If a change breaks the preview, Claude tries to fix it, then puts things back if it can't.</li>
+          <li><b>Safe changes to real data</b>Before a change deletes or renames data your app already holds, Petalship says what would change and waits for your OK. It saves a copy first, and Restore data puts it back.</li>
           <li><b>Sign-in and payments</b>Add user accounts with Supabase and a Stripe checkout in test mode.</li>
           <li><b>Feedback from friends</b>Share a link, collect comments, and press Fix this on any of them.</li>
           <li><b>Starter apps</b>Begin from a booking site, a small store or a tracker.</li>
@@ -833,6 +834,7 @@ section.band { padding-block: clamp(56px, 7vw, 100px); }
         <details><summary>Do I need the Terminal or to install anything?</summary><p>No. Petalship opens in your web browser through GitHub Codespaces. Every sign-in is a button on Petalship's own screen.</p></details>
         <details><summary>If Petalship is free, what's the catch?</summary><p>There isn't one on our side. You need a Claude plan with Claude Code: Pro at $20 a month, or Max from $100 a month if you build a lot. The free Claude plan doesn't include Claude Code.</p></details>
         <details><summary>What happens when I hit a free limit?</summary><p>Codespaces gives free accounts 120 core-hours a month, about 60 hours on the machine Petalship uses, and simply stops when they run out unless you add a card (extra hours are $0.18). Supabase's free plan pauses a project after a week without use. Vercel's free Hobby plan is for personal projects with 100 GB of data a month; a business site should move to a paid plan. You decide whether to upgrade.</p></details>
+        <details><summary>What if I change an app that already has real data?</summary><p>Changes that only add things, like a new field or table, just happen. If a change would delete, rename or reshape data you already have, Petalship stops and says so in plain words, for example "This deletes the phone field from all 50 rows in bookings", and waits for you to press Go ahead or Cancel. On Go ahead it saves a copy of those tables in the same database first, and a Restore data button puts them back.</p></details>
         <details><summary>Are my keys safe?</summary><p>Keys you paste stay on your builder's computer. They're never written into your app's code or sent to GitHub, and live payment keys are refused.</p></details>
       </div>
 
