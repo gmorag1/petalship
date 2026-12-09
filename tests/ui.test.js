@@ -477,3 +477,52 @@ test('a database change that would lose data shows Go ahead and Cancel, and a sa
     w.fetch = real;
   }
 });
+
+test('a Publish stopped over who can see data gets fixed by Claude and tried again; still open, it stops', { skip }, async () => {
+  const real = w.fetch;
+  const sent = [];
+  const leak = { level: 'fix', area: 'people', file: 'database: bookings', title: 'Any signed-in person can read other people\'s rows in "bookings"', why: 'It let them read 2 rows.', fix: 'Change the rules on "bookings".' };
+  const blocked = { at: new Date().toISOString(), counts: { fix: 1, warn: 0 }, checks: [{ id: 'people', name: 'Each person can only reach their own data', fix: 1, warn: 0, skipped: '' }], findings: [leak] };
+  let publishes = 0;
+  let fixed = true;
+  const stream = (lines) => Promise.resolve(new Response(`${lines.map((l) => JSON.stringify(l)).join('\n')}\n`, { headers: { 'Content-Type': 'application/x-ndjson' } }));
+  w.fetch = (u, opts) => {
+    const p = String(u);
+    if (p === '/api/publish') {
+      publishes += 1;
+      sent.push(p);
+      if (publishes === 1 || !fixed) return stream([{ type: 'security', result: blocked, blocked: true }, { type: 'error', text: 'Nothing was sent. The security check found one thing to fix first.' }]);
+      return stream([{ type: 'published', text: 'Sent for review.', url: 'https://github.com/x/y/pull/1' }]);
+    }
+    if (p === '/api/chat') { sent.push(`${p}: ${JSON.parse(opts.body).text}`); return stream([{ type: 'done', text: 'Each person now only sees their own bookings.' }]); }
+    return real(u, opts);
+  };
+  try {
+    click($('publishBtn'));
+    await waitFor(() => sent.length >= 3 && !w.__t.busy, 30000, 'the fix and the second try');
+    await idle();
+    assert.equal(sent[0], '/api/publish');
+    assert.match(sent[1], /^\/api\/chat: Fix these problems.*Any signed-in person can read other people's rows in "bookings"/s);
+    assert.match(sent[1], /Each person should only see and change their own data/);
+    assert.equal(sent[2], '/api/publish');
+    const words = msgs().map(text).join(' | ');
+    assert.match(words, /I'm asking Claude to fix it now, so each person only reaches their own data/);
+    assert.match(words, /Sent for review\./);
+    assert.doesNotMatch(words, /Nothing was sent/, 'the first stop is not shown as an error');
+    assert.equal($('security').hidden, true);
+
+    // If the fix doesn't hold, the second stop is shown, and Claude isn't asked again.
+    sent.length = 0;
+    publishes = 0;
+    fixed = false;
+    click($('publishBtn'));
+    await waitFor(() => sent.length >= 3 && !w.__t.busy, 30000, 'the second stop');
+    await idle();
+    assert.equal(sent.filter((s) => s.startsWith('/api/chat')).length, 1);
+    assert.equal($('security').hidden, false, 'the list opens so you can see what is still open');
+    assert.match(text(last()), /Nothing was sent/);
+  } finally {
+    w.fetch = real;
+    $('security').hidden = true;
+  }
+});

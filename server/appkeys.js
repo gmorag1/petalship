@@ -98,7 +98,7 @@ export const ADD_REQUESTS = {
     'Add sign-in to this app with Supabase Auth, through lib/supabase.js.',
     'Add a /login page where people can sign up and sign in with email and password, with an "Email me a sign-in link" option too.',
     'Show who is signed in at the top of the app with a Sign out button, and add a small helper to get the current person.',
-    'Keep public pages open to everyone. Anything that belongs to a person gets a user_id column and row level security rules so people only see and change their own (add a new migration for this).',
+    'Keep public pages open to everyone. Anything that belongs to a person gets a user_id column and row level security rules so people only see and change their own (add a new migration for this). Check the tables already in the app too: any rule that lets anyone signed in read or change everyone\'s rows becomes own-rows only.',
     'Keep the app\'s look as it is. Finish by telling me in plain English how to try it in the preview.',
   ].join(' '),
   payments: [

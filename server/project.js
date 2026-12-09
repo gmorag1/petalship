@@ -15,7 +15,7 @@ import { describeProblems, scanPatch } from './scan.js';
 import { isDue, securityCheck } from './security.js';
 import { hiddenSecrets } from './secrets.js';
 import { LIVE_SETTINGS, cleanDomain, createVercel, vercelName } from './vercel.js';
-import { GUIDES, createDbSetup, migrationFiles } from './dbsetup.js';
+import { GUIDES, createDbSetup, migrationFiles, projectRef } from './dbsetup.js';
 import { createShots } from './shots.js';
 import { exportZip } from './export.js';
 import { MAX_SECONDS, convertToMp4, defaultLaunch, recordVideo } from './video.js';
@@ -924,8 +924,16 @@ export function createProject({ config, store }) {
   // The security check (see security.js). It reads the app's code, pokes the running preview and
   // the app's database the way a stranger would (reading only), and asks npm about known problems
   // in the app's add-ons. The result is kept so the page can show it and remind you monthly.
+  // The other-people's-data test talks to the app's database with your Supabase access token.
+  function peopleQuery() {
+    const ref = projectRef(config.project.env && config.project.env.NEXT_PUBLIC_SUPABASE_URL);
+    const token = config.supabaseStore ? config.supabaseStore.token() : '';
+    if (!ref || !token) return null;
+    const db = config.dbSetupFactory ? config.dbSetupFactory(token) : createDbSetup({ token });
+    return (sql) => db.query(ref, sql);
+  }
   async function runSecurity(emit) {
-    const result = await securityCheck({
+    const result = await securityCheck({ peopleQuery: peopleQuery(),
       cwd: workdir(), appUrl: port ? `http://127.0.0.1:${port}` : '', env: config.project.env || {}, emit,
       ...(config.securityRun ? { run: config.securityRun } : {}), ...(config.securityFetch ? { fetchImpl: config.securityFetch } : {}),
     });

@@ -112,7 +112,7 @@ export function createDbSetup({ token, fetchImpl = fetch }) {
     }
     if (res.status >= 400) {
       const why = (data && (data.message || data.error)) || text || `error ${res.status}`;
-      throw Object.assign(new Error(String(why).slice(0, 500)), { status: res.status });
+      throw Object.assign(new Error(String(why).slice(0, 500)), { status: res.status, detail: String(why) });
     }
     return data;
   }

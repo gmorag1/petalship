@@ -33,7 +33,20 @@ to go to GitHub and stops if it finds:
 
 **New apps start safe.** Claude is told to keep keys out of the code, to use only Supabase's public
 key, to turn on row level security for every table, and to change the database by adding things
-rather than renaming or deleting them.
+rather than renaming or deleting them. In any app with sign-in or more than one user, each person
+sees and changes only their own data by default. Data meant for everyone, like a menu or a price
+list, stays readable by all.
+
+**Each person can only reach their own data.** "Anyone signed in can read bookings" keeps strangers
+out, but lets every customer read every other customer's bookings. It's the most common gap in
+generated apps, so the security check that runs before Publish and Go live tests for it on the app's
+real database. It signs in as a made-up new user who owns nothing, and as a visitor who isn't signed
+in, and tries to read, change and delete each table's rows. Every change it tries is undone straight
+away, inside the database, so your data is never touched. Anything it reaches belongs to someone
+else. Petalship then has Claude fix the rules, runs the check again, and only stops the Publish or Go
+live if something is still open. A table with no rows yet has nothing to try, so its rules are read
+instead. The change and delete tries are skipped if the database has an add-on (`http` or `dblink`)
+that could reach the internet from a trigger before the undo.
 
 **Your data is not changed behind your back.** Before Petalship runs a database change that would
 delete, rename or reshape data already in the app (dropping a table or field, renaming one, changing
@@ -46,6 +59,9 @@ ones unless you make your own.
 
 ## What it can't do
 
+- The own-data test only tries tables in the `public` schema, and doesn't try adding rows in someone
+  else's name; for that it reads the rules instead. Pages that read data through the app's own server
+  code are covered by the stranger test, not this one.
 - Anything running in your codespace or on your laptop runs as you, so a harmful package could still
   read files on that computer. That is true of any computer you write code on. Add packages you trust.
 - The safety check catches common mistakes, not every one. Review a pull request before you merge it.

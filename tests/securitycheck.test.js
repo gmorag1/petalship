@@ -47,7 +47,7 @@ test('a clean app passes every check', async () => {
   });
   const r = await securityCheck({ cwd: dir, run: audit({ critical: 0, high: 0, moderate: 0, low: 1 }), fetchImpl: noNet });
   assert.deepEqual(r.counts, { fix: 0, warn: 0 }, JSON.stringify(r.findings));
-  assert.equal(r.checks.length, 5);
+  assert.equal(r.checks.length, 6);
   assert.match(r.checks.find((c) => c.id === 'probe').skipped, /preview/);
 });
 

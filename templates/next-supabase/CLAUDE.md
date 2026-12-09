@@ -31,9 +31,16 @@ This app was started in Petalship. Its owner is not technical and talks to you i
   - Every new table gets `alter table <name> enable row level security;` in the same migration.
   - Data that belongs to someone gets a `user_id uuid references auth.users default auth.uid()`
     column, and rules that use `auth.uid() = user_id` to read, add, change and delete.
+  - Own data only is the default for any app with sign-in or more than one user: each person sees
+    and changes only their own rows. `to authenticated using (true)` or `auth.uid() is not null`
+    is not enough, because then every customer can read every other customer's rows. Share data
+    between people only when the owner asks for it, and keep data meant for everyone (a menu,
+    a price list) readable by all.
   - Never write a rule with `using (true)` or `with check (true)` for adding, changing or deleting.
     Use it only to let everyone read data that is meant to be public, and say so in a comment.
   - Petalship checks every change before Publish and Go live, and refuses tables without these rules.
+    It also signs in to the database as a made-up new user who owns nothing and tries to read,
+    change and delete each table's rows; anything it reaches is sent back to you to fix.
 - Server and browser code: any file that uses React hooks (`useState`, `useEffect`,
   `useSyncExternalStore`...), browser storage or click handlers starts with `"use client"`.
   `app/layout.jsx` stays a server component: put the menu and anything interactive in a client

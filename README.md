@@ -62,6 +62,8 @@ screen, press Control and the backtick key ` together to show it).
 
 **Safety check:** before **Publish** or **Go live** sends anything to GitHub, the builder checks the
 changes for secret keys, .env files and Supabase tables anyone could read, and stops if it finds one.
+It also tries the app's real database as a brand-new user who owns nothing: if that user can read or
+change other people's rows, Claude fixes the rules and the check runs again before anything is sent.
 See [SECURITY.md](SECURITY.md) for everything it does to keep you safe.
 
 **Coming back:** open github.com/codespaces and click your codespace. Your apps, chats and sign-ins are kept.
@@ -83,6 +85,7 @@ compared with Claudable (checked November 2026):
 - **Undo and full history:** every change is saved and you can go back to any of them.
 - **Bring your own app:** open an app you already have on GitHub, not only new ones.
 - **A safety check before publishing:** stops on secret keys and database tables anyone could read.
+- **Each person sees only their own data:** apps with sign-in keep each user's data to themselves by default, and before going live Petalship tries to reach other people's rows as a new user, then has Claude fix any leak.
 - **Safe changes to real data:** before a change would delete, rename or reshape data your app
   already holds, it says what would change ("deletes the phone field from all 50 bookings") and
   waits for Go ahead. Then it saves a copy of those tables first, and **Restore data** puts them back.

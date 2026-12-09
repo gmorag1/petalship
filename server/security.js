@@ -7,7 +7,10 @@
 //      they don't own, and personal details aren't readable by everyone.
 //   4. An attacker's try: it pokes the running preview and the app's database the way a stranger
 //      would, with no sign-in. It only reads; it never changes your data.
-//   5. Add-ons: npm's own free check ("npm audit") against the public list of known problems.
+//   5. Other people's data: as a made-up new user who owns nothing (and as a signed-out visitor),
+//      it tries to read, change and delete each table's rows in the app's real database. Every
+//      try is undone; see crossuser.js.
+//   6. Add-ons: npm's own free check ("npm audit") against the public list of known problems.
 //
 // Each finding is "fix" (should stop a Publish) or "warn" (worth a look), with a plain-English
 // reason and a fix Claude can make. No check can promise an app is safe; this catches the
@@ -16,6 +19,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { KEYS, isServiceRoleToken } from './scan.js';
+import { peopleCheck } from './crossuser.js';
 
 const MAX_FILE = 1024 * 1024;
 const SKIP = /(^|\/)(node_modules|\.next|dist|build|out|coverage|\.git)\//;
@@ -31,6 +35,7 @@ export const CHECKS = [
   ['browser', 'Nothing secret in what visitors\' browsers download'],
   ['database', 'Database rules keep each table to the right people'],
   ['probe', 'Tried to get in the way a stranger would'],
+  ['people', 'Each person can only reach their own data'],
   ['addons', 'Add-ons checked for known security problems'],
 ];
 
@@ -83,7 +88,7 @@ export function readSql(sqlFiles) {
     const sql = text.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
     for (const m of sql.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?([\w."`]+)\s*\(([\s\S]*?)\)\s*;/gi)) {
       const cols = m[2].split(/,(?![^(]*\))/).map((c) => c.trim().split(/\s+/)[0]?.replace(/["`]/g, '') || '');
-      tables.set(nameOf(m[1]), { file, personal: cols.filter((c) => PERSONAL.test(c.replace(/_/g, ' '))) });
+      tables.set(nameOf(m[1]), { file, personal: cols.filter((c) => PERSONAL.test(c.replace(/_/g, ' '))), owned: cols.some((c) => /^(user_?id|owner(_?id)?|profile_?id|created_?by|author_?id|customer_?id)$/i.test(c)) });
     }
     for (const m of sql.matchAll(/alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?([\w."`]+)\s+enable\s+row\s+level\s+security/gi)) rls.add(nameOf(m[1]));
     for (const m of sql.matchAll(/alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?([\w."`]+)\s+disable\s+row\s+level\s+security/gi)) rlsOff.set(nameOf(m[1]), file);
@@ -109,9 +114,24 @@ function databaseFindings(db) {
     if (!db.rls.has(table)) out.push({ level: 'fix', area: 'database', file, title: `The "${table}" table has no row level security`, why: 'Anyone who finds your app\'s public database address can read, change or delete everything in it.', fix: `Turn on row level security for the "${table}" table and add rules so people only see and change what they should.` });
   }
   for (const [table, file] of db.rlsOff) out.push({ level: 'fix', area: 'database', file, title: `Row level security is switched off for "${table}"`, why: 'With it off, the table\'s rules are ignored and anyone can read or change it.', fix: `Keep row level security on for "${table}" and use rules instead.` });
+  // "Anyone signed in": keeps strangers out, but lets every customer reach every other one's rows.
+  const signedIn = (e) => /^\(*\s*(?:\(\s*select\s+)?auth\.(?:uid\(\s*\)|role\(\s*\))\s*\)?\s*(?:is\s+not\s+null|=\s*'authenticated'|<>\s*'anon')\s*\)*$/i.test(e) || /^\(*\s*auth\.jwt\(\s*\)\s*->>\s*'role'\s*\)?\s*=\s*'authenticated'\s*\)*$/i.test(e);
   for (const p of db.policies) {
     const writes = p.cmd !== 'select';
     const open = (e) => /^\(?\s*true\s*\)?$/i.test(e);
+    const onlySignedIn = /^\s*authenticated\s*$/.test(p.roles);
+    const anySignedIn = (e) => signedIn(e) || (onlySignedIn && open(e));
+    if (writes && p.cmd !== 'insert' && (anySignedIn(p.using) || (!p.using && anySignedIn(p.check)))) {
+      const verb = p.cmd === 'all' ? 'change or delete' : p.cmd === 'update' ? 'change' : p.cmd;
+      out.push({ level: 'fix', area: 'database', file: p.file, table: p.table, title: `Any signed-in person can ${verb} other people's rows in "${p.table}"`, why: `The rule "${p.name}" only checks that someone is signed in, not that the row is theirs.`, fix: `Change the "${p.name}" rule on "${p.table}" so people can ${verb} only their own rows (auth.uid() = user_id, adding a user_id column with default auth.uid() if it has none).` });
+      continue;
+    }
+    if (p.cmd === 'select' && anySignedIn(p.using)) {
+      const t = db.tables.get(p.table);
+      const personal = t?.personal || [];
+      if (personal.length || t?.owned) out.push({ level: 'fix', area: 'database', file: p.file, table: p.table, title: `Any signed-in person can read other people's rows in "${p.table}"${personal.length ? `, including ${personal.slice(0, 3).join(', ')}` : ''}`, why: `The rule "${p.name}" only checks that someone is signed in, so every customer can read every other customer's rows.`, fix: `Change the "${p.name}" rule on "${p.table}" so people read only their own rows (auth.uid() = user_id), and let the app's owner see the rest.` });
+      continue;
+    }
     if (writes && (open(p.using) || open(p.check))) {
       const verb = p.cmd === 'all' ? 'change or delete' : p.cmd === 'insert' ? 'add' : p.cmd;
       const anonOk = p.cmd === 'insert' && /anon|public/.test(p.roles) && !db.tables.get(p.table)?.personal.length;
@@ -207,7 +227,7 @@ async function addons(cwd, run) {
 }
 
 // ---------- The whole check ----------
-export async function securityCheck({ cwd, appUrl = '', env = {}, emit = () => {}, run = defaultRun, fetchImpl = globalThis.fetch, now = () => new Date() }) {
+export async function securityCheck({ cwd, appUrl = '', env = {}, emit = () => {}, run = defaultRun, fetchImpl = globalThis.fetch, now = () => new Date(), peopleQuery = null }) {
   const step = (text) => emit({ type: 'activity', text, phase: 'check' });
   const findings = [];
   const skipped = {};
@@ -256,6 +276,18 @@ export async function securityCheck({ cwd, appUrl = '', env = {}, emit = () => {
   const p = await probe({ appUrl, files, env, tables: db.tables, fetchImpl });
   findings.push(...p.findings);
   if (!p.tried) skipped.probe = 'The preview wasn\'t running, so this part waits for next time.';
+
+  step('Trying to reach other people\'s data, as a new user who owns nothing');
+  if (!peopleQuery) skipped.people = db.tables.size ? 'Connect your Supabase account under Setup so this part can run.' : 'No database tables yet.';
+  else {
+    const strangerSaw = new Set(p.findings.filter((f) => f.file.startsWith('database: ')).map((f) => f.file.slice(10)));
+    const pc = await peopleCheck(peopleQuery, { skipRead: strangerSaw });
+    // The live test proves it on the real data; drop the matching "rules say" finding.
+    const proven = new Set(pc.findings.map((f) => f.table));
+    for (let i = findings.length - 1; i >= 0; i -= 1) if (findings[i].area === 'database' && findings[i].table && proven.has(findings[i].table)) findings.splice(i, 1);
+    findings.push(...pc.findings);
+    if (pc.skipped) skipped.people = pc.skipped;
+  }
 
   step('Checking add-ons against the list of known problems');
   const a = await addons(cwd, run);

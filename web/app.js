@@ -469,7 +469,12 @@ let security = null;        // the last full result
 let securityBrief = null;   // what the state says: { at, counts, due, never, wentPublic }
 let securityRetry = null;   // after a blocked Publish or Go live: the same action, risks accepted
 let securityAutoRan = false;
-const SEC_LABEL = { keys: 'Keys', browser: 'Browser', database: 'Database', probe: 'Stranger', addons: 'Add-ons' };
+const SEC_LABEL = { keys: 'Keys', browser: 'Browser', database: 'Database', probe: 'Stranger', people: 'Other people\'s data', addons: 'Add-ons' };
+// Problems with who can see or change data are fixed by Claude straight away, before a Publish or
+// Go live goes on; the check then runs again, and only stops you if something is still open.
+const AUTO_FIX = new Set(['database', 'people', 'probe']);
+let autoFixAllowed = false;  // true during the first try of a Publish or Go live
+let pendingAutoFix = null;   // findings to hand Claude once that try ends
 function agoText(at) {
   const mins = Math.round((Date.now() - new Date(at).getTime()) / 60000);
   if (mins < 1) return 'just now';
@@ -568,6 +573,8 @@ function onSecurity(ev) {
   security = ev.result;
   securityBrief = { ...(securityBrief || {}), at: ev.result.at, counts: ev.result.counts, due: false, never: false };
   drawSecurityButton();
+  const autoFix = ev.blocked && autoFixAllowed ? ev.result.findings.filter((f) => f.level === 'fix' && AUTO_FIX.has(f.area)) : [];
+  if (autoFix.length) { pendingAutoFix = autoFix; return; }
   securityNote(ev.result, ev.blocked);
   if (ev.blocked) { securityRetry = lastPublishAction; showSecurity(true); }
   else if (!$('security').hidden) drawSecurity();
@@ -577,6 +584,26 @@ function securityFixText(findings) {
   return ['Fix these problems from the security check. Keep the app looking and working the same for the people who should use it.', ...list].join('\n');
 }
 let lastPublishAction = null;
+// Runs a Publish or Go live. If the security check stops it over who can see or change data,
+// Claude fixes that, and the same action runs once more (and stops for real if it's still open).
+async function publishWithFixes(run) {
+  autoFixAllowed = true;
+  pendingAutoFix = null;
+  try { await run(); } finally { autoFixAllowed = false; }
+  const fix = pendingAutoFix;
+  pendingAutoFix = null;
+  if (!fix) return;
+  const n = fix.length;
+  bubble('builder', `Before sending, the security check found ${n === 1 ? 'a problem' : `${n} problems`} with who can see or change data, for example: ${fix[0].title}. I'm asking Claude to fix ${n === 1 ? 'it' : 'them'} now, so each person only reaches their own data. Then I'll check again.`);
+  await runAction('/api/chat', { text: autoFixText(fix), mode: 'build', page: previewPath });
+  await run();
+}
+function autoFixText(findings) {
+  return [
+    securityFixText(findings),
+    'Each person should only see and change their own data, unless the app is clearly meant to share it (like a public menu or price list, which stays readable by everyone). Fix the rules with a new migration in supabase/migrations. Keep the app working the same for the people who should use it, and tell me in one or two plain sentences what you changed.',
+  ].join('\n');
+}
 $('securityBtn').addEventListener('click', async () => {
   if (!security) { const full = await getJson('/api/security'); if (full && full.at) security = full; }
   showSecurity(true);
@@ -1439,6 +1466,7 @@ function handle(ev, activity) {
       break;
     case 'security': onSecurity(ev); break;
     case 'error':
+      if (pendingAutoFix) break; // the "stopped by the security check" note: Claude fixes it next
       if (ev.confirm) dbConfirmCard(ev.confirm); else guideBubble(ev);
       if (ev.parts) { partsRolling = false; setParts(ev.parts); }
       break;
@@ -2568,7 +2596,7 @@ document.addEventListener('keydown', (e) => {
 setMode(mode);
 $('publishBtn').addEventListener('click', () => {
   lastPublishAction = () => { bubble('you', 'Publish anyway'); runAction('/api/publish', { acceptRisks: true }); };
-  runAction('/api/publish');
+  publishWithFixes(() => runAction('/api/publish'));
 });
 let liveUrl = '';
 let baseBranch = 'main';
@@ -2578,7 +2606,7 @@ $('goLiveBtn').addEventListener('click', () => {
   bubble('you', 'Go live');
   const go = (extra = {}) => runAction('/api/golive', extra, { onRefused: (out) => { if (out.needs !== 'vercel') return false; showKeys('vercel', () => go(extra)); return true; } });
   lastPublishAction = () => { bubble('you', 'Go live anyway'); go({ acceptRisks: true }); };
-  go();
+  publishWithFixes(() => go());
 });
 $('reloadBtn').addEventListener('click', reloadPreview);
 $('freshBtn').addEventListener('click', () => {
